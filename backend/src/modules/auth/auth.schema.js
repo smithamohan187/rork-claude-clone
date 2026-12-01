@@ -59,4 +59,30 @@ const changePasswordSchema = Joi.object({
     }),
 });
 
-module.exports = { registerSchema, loginSchema, logoutSchema, changePasswordSchema };
+const forgotPasswordSchema = Joi.object({
+  email: Joi.string().trim().lowercase().email().required(),
+});
+
+const resetPasswordSchema = Joi.object({
+  email: Joi.string().trim().lowercase().email().required(),
+  code: Joi.string().trim().pattern(/^\d{6}$/).required().messages({
+    'string.pattern.base': 'Enter the 6-digit code from your email',
+  }),
+  newPassword: Joi.string()
+    .min(8)
+    .pattern(/^(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9])/)
+    .required()
+    .messages({
+      'string.pattern.base':
+        'Password must contain at least one uppercase letter, one number, and one special character',
+    }),
+});
+
+module.exports = {
+  registerSchema,
+  loginSchema,
+  logoutSchema,
+  changePasswordSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+};

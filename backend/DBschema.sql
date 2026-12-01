@@ -91,9 +91,11 @@ CREATE TABLE otp_verifications (
               )),
   expires_at  TIMESTAMPTZ NOT NULL,
   used_at     TIMESTAMPTZ,
+  attempts    INT NOT NULL DEFAULT 0,
   created_at  TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE INDEX idx_otp_user_purpose ON otp_verifications(user_id, purpose);
 CREATE INDEX idx_otp_identifier ON otp_verifications(identifier);
 CREATE INDEX idx_otp_expires ON otp_verifications(expires_at);
 

@@ -30,7 +30,7 @@ interface SetupChecklistProps {
 // single completeness bar rather than separate percentages per feature — a new business owner
 // should see one clear number ("2 of 5") and one obvious next tap, not several competing signals.
 // Data comes from the same GET /businesses/me/dashboard-summary call the rest of the dashboard
-// already uses (extended with post/invite counts, has_rewards, onboarding_complete, and
+// already uses (extended with post/invite counts, has_rewards, profile_complete, and
 // subscription_status) so this adds no extra network round-trip.
 //
 // Every destination is pushed with returnTo=dashboard so it can navigate straight back here once
@@ -54,7 +54,7 @@ export default function SetupChecklist({ summary, businessId, businessName }: Se
   const items = useMemo<ChecklistItem[]>(() => {
     const trialStarted = summary?.subscription_status === 'trial' || summary?.subscription_status === 'active';
     return [
-      { id: 'profile', label: 'Complete your profile', done: !!summary?.onboarding_complete, route: '/business-complete-profile' },
+      { id: 'profile', label: 'Complete your profile', done: !!summary?.profile_complete, route: '/business-complete-profile' },
       // "Prizes", not "Tiers" — reward tiers are a global, admin-set concept (not something a
       // business owner configures here); this step is specifically about the rewards catalog.
       { id: 'rewards', label: 'Add rewards & prizes', done: !!summary?.has_rewards, route: '/reward-configuration', optional: true },

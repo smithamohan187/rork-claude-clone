@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -13,9 +13,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { useMutation } from '@tanstack/react-query';
-//import { sendPasswordResetEmail } from '@/services/authService';
 import { ArrowLeft, Mail, ArrowRight } from 'lucide-react-native';
+import { useForgotPassword } from '@/hooks/useForgotPassword';
 
 const ACCENT = '#1A5C35';
 const BG = '#FAFAFA';
@@ -28,9 +27,8 @@ const ERROR_COLOR = '#EF4444';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
-  const [email, setEmail] = useState<string>('');
+  const { email, error, sending, onEmailChange, handleSubmit } = useForgotPassword();
   const [focused, setFocused] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
@@ -41,39 +39,6 @@ export default function ForgotPasswordScreen() {
       Animated.timing(slideAnim, { toValue: 0, duration: 450, useNativeDriver: true }),
     ]).start();
   }, [fadeAnim, slideAnim]);
-
-  const sendMutation = useMutation({
-    mutationFn: async (targetEmail: string) => {
-      const res = await sendPasswordResetEmail(targetEmail);
-      if (res.error) throw new Error(res.error.message);
-      return targetEmail;
-    },
-    onSuccess: (targetEmail) => {
-      console.log('[ForgotPassword] reset email sent to', targetEmail);
-      router.replace({
-        pathname: '/password-reset-sent',
-        params: { email: targetEmail },
-      } as never);
-    },
-    onError: (err: Error) => {
-      console.log('[ForgotPassword] send failed:', err.message);
-      setError(err.message);
-    },
-  });
-
-  const handleSubmit = useCallback(() => {
-    const trimmed = email.trim().toLowerCase();
-    if (!trimmed) {
-      setError('Please enter your email address.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError('Enter a valid email address.');
-      return;
-    }
-    setError('');
-    sendMutation.mutate(trimmed);
-  }, [email, sendMutation]);
 
   return (
     <View style={styles.container} testID="forgot-password-screen">
@@ -112,7 +77,7 @@ export default function ForgotPasswordScreen() {
           <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
             <Text style={styles.heading}>Forgot Password</Text>
             <Text style={styles.subtext}>
-              Enter your registered email. We&apos;ll send you a reset link.
+              Enter your registered email. We&apos;ll send you a 6-digit code.
             </Text>
 
             <View style={styles.inputGroup}>
@@ -130,10 +95,8 @@ export default function ForgotPasswordScreen() {
                   placeholder="you@example.com"
                   placeholderTextColor={TEXT_TERTIARY}
                   value={email}
-                  onChangeText={(t) => {
-                    setEmail(t.toLowerCase());
-                    if (error) setError('');
-                  }}
+                  onChangeText={onEmailChange}
+                  onSubmitEditing={handleSubmit}
                   onFocus={() => setFocused(true)}
                   onBlur={() => setFocused(false)}
                   keyboardType="email-address"
@@ -148,18 +111,18 @@ export default function ForgotPasswordScreen() {
             <TouchableOpacity
               style={[
                 styles.primaryBtn,
-                sendMutation.isPending && styles.primaryBtnDisabled,
+                sending && styles.primaryBtnDisabled,
               ]}
               onPress={handleSubmit}
               activeOpacity={0.85}
-              disabled={sendMutation.isPending}
+              disabled={sending}
               testID="send-reset-link-btn"
             >
-              {sendMutation.isPending ? (
+              {sending ? (
                 <ActivityIndicator color="#FFF" size="small" />
               ) : (
                 <>
-                  <Text style={styles.primaryBtnText}>Send Reset Link</Text>
+                  <Text style={styles.primaryBtnText}>Send Code</Text>
                   <ArrowRight size={18} color="#FFF" />
                 </>
               )}

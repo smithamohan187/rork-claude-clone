@@ -6,6 +6,7 @@ export interface DashboardSummary {
   upcoming_event_count: number;
   total_redemption_count: number;
   onboarding_complete: boolean;
+  profile_complete: boolean;
   post_count: number;
   invite_count: number;
   has_rewards: boolean;

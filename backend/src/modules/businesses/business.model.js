@@ -251,6 +251,16 @@ async function getDashboardSummary(businessId) {
   const { rows } = await query(
     `SELECT
        b.onboarding_complete,
+       -- Drives the dashboard checklist's "Complete your profile" tick: true only once the
+       -- mandatory fields are filled (a photo and the full location). Separate from
+       -- onboarding_complete, which the app sets as soon as the business is created.
+       (
+         COALESCE(NULLIF(TRIM(b.logo_url), ''), NULLIF(TRIM(b.cover_url), '')) IS NOT NULL
+         AND COALESCE(TRIM(b.address), '') <> ''
+         AND COALESCE(TRIM(b.city), '') <> ''
+         AND COALESCE(TRIM(b.state), '') <> ''
+         AND COALESCE(TRIM(b.country), '') <> ''
+       ) AS profile_complete,
        COALESCE(
          (SELECT COUNT(*)::int FROM subscriptions
           WHERE business_id = $1 AND is_active = true),

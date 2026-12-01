@@ -426,14 +426,97 @@ async function findPasswordHashById(userId) {
   return rows[0] ?? null;
 }
 
-async function updatePasswordHash(userId, passwordHash) {
-  await query(
-    'UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2',
-    [passwordHash, userId]
+// Pass a transaction client when the change must succeed or fail together with other writes.
+async function updatePasswordHash(userId, passwordHash, client) {
+  const sql = 'UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2';
+  const params = [passwordHash, userId];
+  await (client ? client.query(sql, params) : query(sql, params));
+}
+
+// ── Password reset codes (otp_verifications, purpose = 'password_reset') ─────
+
+// How many codes were created in the last hour, and how long ago the newest one was.
+async function getRecentPasswordResetStats(userId) {
+  const { rows } = await query(
+    `SELECT COUNT(*)::int AS sent_last_hour,
+            EXTRACT(EPOCH FROM (NOW() - MAX(created_at)))::int AS seconds_since_last
+     FROM otp_verifications
+     WHERE user_id = $1
+       AND purpose = 'password_reset'
+       AND created_at > NOW() - INTERVAL '1 hour'`,
+    [userId]
+  );
+  return rows[0];
+}
+
+// Switch off every unused code the user still has.
+async function expirePasswordResetCodes(client, userId) {
+  await client.query(
+    `UPDATE otp_verifications SET used_at = NOW()
+     WHERE user_id = $1 AND purpose = 'password_reset' AND used_at IS NULL`,
+    [userId]
+  );
+}
+
+async function insertPasswordResetCode(client, { userId, email, codeHash, validMinutes }) {
+  const { rows } = await client.query(
+    `INSERT INTO otp_verifications (user_id, identifier, otp_hash, purpose, expires_at)
+     VALUES ($1, $2, $3, 'password_reset', NOW() + make_interval(mins => $4))
+     RETURNING id`,
+    [userId, email, codeHash, validMinutes]
+  );
+  return rows[0];
+}
+
+async function deletePasswordResetCode(id) {
+  await query('DELETE FROM otp_verifications WHERE id = $1', [id]);
+}
+
+// Counts one guess against the user's active code and returns it, in a single UPDATE so that
+// parallel requests cannot get extra guesses. Returns null if there is no usable code left.
+async function claimPasswordResetAttempt(userId, maxAttempts) {
+  const { rows } = await query(
+    `UPDATE otp_verifications SET attempts = attempts + 1
+     WHERE id = (
+             SELECT id FROM otp_verifications
+             WHERE user_id = $1 AND purpose = 'password_reset' AND used_at IS NULL
+             ORDER BY created_at DESC
+             LIMIT 1
+           )
+       AND used_at IS NULL
+       AND expires_at > NOW()
+       AND attempts < $2
+     RETURNING id, otp_hash`,
+    [userId, maxAttempts]
+  );
+  return rows[0] ?? null;
+}
+
+// Marks a code as used only if nobody else has used it first.
+async function markPasswordResetCodeUsed(client, id) {
+  const { rows } = await client.query(
+    'UPDATE otp_verifications SET used_at = NOW() WHERE id = $1 AND used_at IS NULL RETURNING id',
+    [id]
+  );
+  return rows[0] ?? null;
+}
+
+// Signs the user out everywhere (used after a password reset).
+async function revokeAllRefreshTokens(client, userId) {
+  await client.query(
+    'UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL',
+    [userId]
   );
 }
 
 module.exports = {
+  getRecentPasswordResetStats,
+  expirePasswordResetCodes,
+  insertPasswordResetCode,
+  deletePasswordResetCode,
+  claimPasswordResetAttempt,
+  markPasswordResetCodeUsed,
+  revokeAllRefreshTokens,
   findUserByEmail,
   findUserByPhone,
   findPasswordHashById,

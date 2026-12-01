@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const path = require('path');
@@ -47,7 +48,19 @@ const { ANDROID_ASSET_LINKS } = require('./config/appLinks');
 const app = express();
 
 app.use(helmet());
-app.use(cors());
+// Website origins (comma-separated in WEB_ORIGINS, e.g. http://localhost:3001) may send the httpOnly
+// refresh cookie, so they get credentialed CORS. Every other caller (mobile app, Expo web dev,
+// tools) keeps the previous open, credential-less behaviour.
+const WEB_ORIGINS = (process.env.WEB_ORIGINS || 'http://localhost:3001')
+  .split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
+app.use(cors((req, callback) => {
+  const origin = req.header('Origin');
+  if (origin && WEB_ORIGINS.includes(origin)) {
+    return callback(null, { origin: true, credentials: true });
+  }
+  return callback(null, { origin: '*' });
+}));
+app.use(cookieParser());
 app.use(morgan('dev'));
 // Stripe webhook needs the raw request body for signature verification — must be
 // registered before express.json() below, or the body would already be parsed to JSON.

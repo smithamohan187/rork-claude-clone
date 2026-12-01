@@ -36,10 +36,25 @@ const {
   getCouponsForExport,
   getSubscriptionsForExport,
   getReviewsForExport,
+  getRecentPasswordResetStats,
+  expirePasswordResetCodes,
+  insertPasswordResetCode,
+  deletePasswordResetCode,
+  claimPasswordResetAttempt,
+  markPasswordResetCodeUsed,
+  revokeAllRefreshTokens,
  } = require('./auth.model');
+const { isMailConfigured, sendMail } = require('../../utils/mailer');
 
 const SALT_ROUNDS = parseInt(process.env.SALT_ROUNDS, 10) || 10;
 const REFRESH_TOKEN_EXPIRY_MS = 30 * 24 * 60 * 60 * 1000;
+
+// Password reset limits.
+const RESET_CODE_MINUTES = 10;
+const RESET_RESEND_WAIT_SECONDS = 60;
+const RESET_MAX_CODES_PER_HOUR = 5;
+const RESET_MAX_ATTEMPTS = 5;
+const RESET_CODE_ERROR = 'That code is invalid or has expired. Request a new one.';
 
 async function registerUser(data) {
   const {
@@ -344,6 +359,89 @@ async function changePassword(userId, { currentPassword, newPassword }) {
   await updatePasswordHash(userId, newPasswordHash);
 }
 
+// Emails a 6-digit reset code. Returns quietly when there is no account for the email, or when
+// the user has asked too often, so the answer does not reveal which emails are registered.
+async function requestPasswordReset(email) {
+  if (!isMailConfigured()) {
+    throw new AppError("Password reset email isn't available right now. Please try again later.", 503);
+  }
+
+  const user = await findUserByEmailNew(email);
+  if (!user) return;
+
+  const stats = await getRecentPasswordResetStats(user.id);
+  const sentTooRecently =
+    stats.seconds_since_last !== null && stats.seconds_since_last < RESET_RESEND_WAIT_SECONDS;
+  if (sentTooRecently || stats.sent_last_hour >= RESET_MAX_CODES_PER_HOUR) return;
+
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  const codeHash = await bcrypt.hash(code, SALT_ROUNDS);
+
+  // Only the newest code works.
+  const client = await getClient();
+  let saved;
+  try {
+    await client.query('BEGIN');
+    await expirePasswordResetCodes(client, user.id);
+    saved = await insertPasswordResetCode(client, {
+      userId: user.id,
+      email: user.email,
+      codeHash,
+      validMinutes: RESET_CODE_MINUTES,
+    });
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+
+  try {
+    await sendMail({
+      to: user.email,
+      subject: 'Your TouchPoint password reset code',
+      text:
+        `Your TouchPoint password reset code is ${code}.\n\n` +
+        `It expires in ${RESET_CODE_MINUTES} minutes. If you did not ask to reset your password, ` +
+        'you can ignore this email.',
+    });
+  } catch (err) {
+    // Remove the unsent code so the user can try again straight away.
+    await deletePasswordResetCode(saved.id);
+    console.error('[auth] password reset email failed:', err.message);
+    throw new AppError("We couldn't send the email. Please try again in a moment.", 502);
+  }
+}
+
+// Checks the emailed code, sets the new password and signs the user out on every device.
+async function resetPassword({ email, code, newPassword }) {
+  const user = await findUserByEmailNew(email);
+  if (!user) throw new AppError(RESET_CODE_ERROR, 400);
+
+  const record = await claimPasswordResetAttempt(user.id, RESET_MAX_ATTEMPTS);
+  if (!record || !(await bcrypt.compare(code, record.otp_hash))) {
+    throw new AppError(RESET_CODE_ERROR, 400);
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+
+  const client = await getClient();
+  try {
+    await client.query('BEGIN');
+    const claimed = await markPasswordResetCodeUsed(client, record.id);
+    if (!claimed) throw new AppError(RESET_CODE_ERROR, 400);
+    await updatePasswordHash(user.id, passwordHash, client);
+    await revokeAllRefreshTokens(client, user.id);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 async function listSessions(userId, currentRefreshToken) {
   const rows = await listSessionsByUser(userId);
   const currentHash = currentRefreshToken
@@ -387,4 +485,4 @@ async function exportMyData(userId) {
   };
 }
 
-module.exports = { registerUser, loginUser, logout, refreshAccessToken, getSession, changePassword, listSessions, revokeSession, exportMyData };
+module.exports = { registerUser, loginUser, logout, refreshAccessToken, getSession, changePassword, requestPasswordReset, resetPassword, listSessions, revokeSession, exportMyData };

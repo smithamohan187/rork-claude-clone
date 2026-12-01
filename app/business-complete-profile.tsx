@@ -33,7 +33,7 @@ export default function BusinessCompleteProfileScreen() {
     photoUri, pickPhoto,
     inhouseReferral, setInhouseReferral,
     inhouseReferralUrl, setInhouseReferralUrl,
-    loadingInitial, saving, error,
+    loadingInitial, saving, error, fieldErrors,
     handleSave,
   } = useCompleteBusinessProfile();
 
@@ -92,7 +92,7 @@ export default function BusinessCompleteProfileScreen() {
             <View style={styles.uploadSection}>
               <View style={styles.inputLabelRow}>
                 <ImagePlus size={16} color={Colors.textSecondary} />
-                <Text style={styles.inputLabel}>Business Photo</Text>
+                <Text style={styles.inputLabel}>Business Photo *</Text>
               </View>
               {photoUri ? (
                 <View style={styles.uploadedLogoWrap}>
@@ -102,12 +102,17 @@ export default function BusinessCompleteProfileScreen() {
                   </TouchableOpacity>
                 </View>
               ) : (
-                <TouchableOpacity style={styles.uploadLogoBox} onPress={pickPhoto} activeOpacity={0.7}>
+                <TouchableOpacity
+                  style={[styles.uploadLogoBox, !!fieldErrors.photo && styles.inputError]}
+                  onPress={pickPhoto}
+                  activeOpacity={0.7}
+                >
                   <Camera size={22} color={Colors.textSecondary} />
                   <Text style={styles.uploadPhotoText}>Tap to upload a photo</Text>
                   <Text style={styles.uploadPhotoSubtext}>Used as your business's logo and cover photo</Text>
                 </TouchableOpacity>
               )}
+              {!!fieldErrors.photo && <Text style={styles.fieldErrorText}>{fieldErrors.photo}</Text>}
             </View>
 
             <Text style={styles.sectionLabel}>ABOUT</Text>
@@ -206,28 +211,32 @@ export default function BusinessCompleteProfileScreen() {
               <Text style={styles.detectErrorText}>{detectError}</Text>
             )}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Address</Text>
+              <Text style={styles.inputLabel}>Address *</Text>
               <TextInput
-                style={styles.input}
+                style={[styles.input, !!fieldErrors.address && styles.inputError]}
                 placeholder="Street address"
                 placeholderTextColor={Colors.textTertiary}
                 value={address}
                 onChangeText={setAddress}
               />
+              {!!fieldErrors.address && <Text style={styles.fieldErrorText}>{fieldErrors.address}</Text>}
             </View>
             <View style={styles.row}>
               <View style={[styles.inputGroup, styles.flex1]}>
-                <Text style={styles.inputLabel}>City</Text>
-                <TextInput style={styles.input} value={city} onChangeText={setCity} placeholderTextColor={Colors.textTertiary} />
+                <Text style={styles.inputLabel}>City *</Text>
+                <TextInput style={[styles.input, !!fieldErrors.city && styles.inputError]} value={city} onChangeText={setCity} placeholderTextColor={Colors.textTertiary} />
+                {!!fieldErrors.city && <Text style={styles.fieldErrorText}>{fieldErrors.city}</Text>}
               </View>
               <View style={[styles.inputGroup, styles.flex1]}>
-                <Text style={styles.inputLabel}>State</Text>
-                <TextInput style={styles.input} value={state} onChangeText={setState} placeholderTextColor={Colors.textTertiary} />
+                <Text style={styles.inputLabel}>State *</Text>
+                <TextInput style={[styles.input, !!fieldErrors.state && styles.inputError]} value={state} onChangeText={setState} placeholderTextColor={Colors.textTertiary} />
+                {!!fieldErrors.state && <Text style={styles.fieldErrorText}>{fieldErrors.state}</Text>}
               </View>
             </View>
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Country</Text>
-              <TextInput style={styles.input} value={country} onChangeText={setCountry} placeholderTextColor={Colors.textTertiary} />
+              <Text style={styles.inputLabel}>Country *</Text>
+              <TextInput style={[styles.input, !!fieldErrors.country && styles.inputError]} value={country} onChangeText={setCountry} placeholderTextColor={Colors.textTertiary} />
+              {!!fieldErrors.country && <Text style={styles.fieldErrorText}>{fieldErrors.country}</Text>}
             </View>
 
             {!!error && (
@@ -313,6 +322,8 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   multiline: { height: 96, paddingTop: 12, textAlignVertical: 'top' },
+  inputError: { borderWidth: 1.5, borderColor: Colors.error },
+  fieldErrorText: { color: Colors.error, fontSize: 12, marginTop: 6 },
   errorBox: { backgroundColor: '#FCEAEA', borderRadius: 12, padding: 12, marginBottom: 14 },
   errorText: { color: Colors.error, fontSize: 13 },
   locationHeaderRow: {

@@ -26,6 +26,28 @@ export async function signIn(payload: SignInPayload): Promise<AuthResponse> {
   return result.data;
 }
 
+// Asks the backend to email a 6-digit password reset code.
+export async function requestPasswordReset(email: string): Promise<void> {
+  const result = await apiClient.post('/auth/forgot-password', { email });
+  if (!result.success) {
+    throw new Error(result.error ?? 'We could not send the code. Please try again.');
+  }
+}
+
+export interface ResetPasswordPayload {
+  email: string;
+  code: string;
+  newPassword: string;
+}
+
+// Sets a new password using the emailed code.
+export async function resetPassword(payload: ResetPasswordPayload): Promise<void> {
+  const result = await apiClient.post('/auth/reset-password', payload);
+  if (!result.success) {
+    throw new Error(result.error ?? 'We could not reset your password. Please try again.');
+  }
+}
+
 export async function signOut(refreshToken: string): Promise<void> {
   await apiClient.post('/auth/logout', { refreshToken });
 }

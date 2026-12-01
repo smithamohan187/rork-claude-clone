@@ -14,6 +14,10 @@ import {
 // Matches the 10MB server-side multer limit on business.routes.js's logo/photo upload.
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
+// Must match the profile_complete rule in backend business.model.js getDashboardSummary.
+export type RequiredProfileField = 'photo' | 'address' | 'city' | 'state' | 'country';
+export type ProfileFieldErrors = Partial<Record<RequiredProfileField, string>>;
+
 // Converts a local image URI to a stable display URI immediately after picking.
 // On Expo web, ImagePicker returns a blob: URL that gets revoked between renders,
 // causing the preview image to disappear. Converting to base64 right away keeps it
@@ -68,6 +72,17 @@ export function useCompleteBusinessProfile() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  // Errors appear after the first Save press, then clear as each field is filled in.
+  const [showErrors, setShowErrors] = useState(false);
+
+  const missing: ProfileFieldErrors = {};
+  if (!photoUri) missing.photo = 'Business photo is required';
+  if (!address.trim()) missing.address = 'Address is required';
+  if (!city.trim()) missing.city = 'City is required';
+  if (!state.trim()) missing.state = 'State is required';
+  if (!country.trim()) missing.country = 'Country is required';
+  const hasMissing = Object.keys(missing).length > 0;
+  const fieldErrors: ProfileFieldErrors = showErrors ? missing : {};
 
   const detectLocation = useCallback(async () => {
     setDetectError(null);
@@ -164,6 +179,11 @@ export function useCompleteBusinessProfile() {
 
   const handleSave = useCallback(async () => {
     if (saving || !businessId) return;
+    setShowErrors(true);
+    if (hasMissing) {
+      setError(null);
+      return;
+    }
     if (inhouseReferral && !inhouseReferralUrl?.trim()) {
       setError('Enter your in-house referral website URL, or turn the toggle off.');
       return;
@@ -201,7 +221,7 @@ export function useCompleteBusinessProfile() {
   }, [
     saving, businessId, businessName, categoryId, businessType,
     description, phone, website, address, city, state, country, router,
-    photoUri, initialPhotoUri, inhouseReferral, inhouseReferralUrl,
+    photoUri, initialPhotoUri, inhouseReferral, inhouseReferralUrl, hasMissing,
   ]);
 
   return {
@@ -220,7 +240,8 @@ export function useCompleteBusinessProfile() {
     inhouseReferral, setInhouseReferral,
     inhouseReferralUrl, setInhouseReferralUrl,
 
-    loadingInitial, saving, error, saved,
+    loadingInitial, saving, saved, fieldErrors,
+    error: showErrors && hasMissing ? 'Please fill in the required fields marked *.' : error,
     handleSave,
   };
 }

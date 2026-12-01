@@ -1,4 +1,4 @@
-const { registerUser, loginUser, logout, refreshAccessToken, getSession, changePassword, listSessions, revokeSession, exportMyData } = require('./auth.service');
+const { registerUser, loginUser, logout, refreshAccessToken, getSession, changePassword, requestPasswordReset, resetPassword, listSessions, revokeSession, exportMyData } = require('./auth.service');
 const authModel = require('./auth.model');
 const { registerSchema, loginSchema } = require('./auth.schema');
 const { AppError } = require('../../middleware/errorHandler');
@@ -6,6 +6,29 @@ const { ok, fail } = require('../../utils/apiResponse');
  
 const asyncHandler = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
+
+// The website sends `X-Client: web`. For those requests the refresh token travels only in the
+// httpOnly cookie — it is left out of the JSON body so page JavaScript can never read it.
+// Mobile requests (no header) keep receiving it in the body exactly as before.
+const isWebClient = (req) => req.get('x-client') === 'web';
+const bodyRefreshToken = (req, token) => (isWebClient(req) ? undefined : token);
+
+const REFRESH_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict',
+  maxAge: 30 * 24 * 60 * 60 * 1000,
+};
+
+// Route middleware: when the refresh token is not in the body (web client), fall back to the
+// httpOnly cookie so the existing validation + handler logic works unchanged.
+const refreshTokenFromCookie = (req, res, next) => {
+  if (!req.body) req.body = {};
+  if (!req.body.refreshToken && req.cookies && req.cookies.refreshToken) {
+    req.body.refreshToken = req.cookies.refreshToken;
+  }
+  next();
+};
 
 const loginHandler = asyncHandler(async (req, res) => {
   const { error, value } = loginSchema.validate(req.body, { abortEarly: false });
@@ -28,7 +51,7 @@ const loginHandler = asyncHandler(async (req, res) => {
       message: 'Login successful',
       data: {
         accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
+        refreshToken: bodyRefreshToken(req, result.refreshToken),
         user: result.user,
         profile: result.profile,
         interests: result.interests,
@@ -53,7 +76,7 @@ const signupHandler = asyncHandler(async (req, res) => {
         user: result.user,
         profile: result.profile,
         accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
+        refreshToken: bodyRefreshToken(req, result.refreshToken),
       },
     });
 });
@@ -80,7 +103,7 @@ const registerHandler = asyncHandler(async (req, res) => {
         user: result.user,
         profile: result.profile,
         accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
+        refreshToken: bodyRefreshToken(req, result.refreshToken),
       },
     });
 });
@@ -88,6 +111,7 @@ const registerHandler = asyncHandler(async (req, res) => {
 const logoutHandler = asyncHandler(async (req, res, next) => {
   try {
     await logout(req.user.userId, req.body.refreshToken);
+    res.clearCookie('refreshToken', { ...REFRESH_COOKIE_OPTIONS, maxAge: undefined });
     res.status(200).json({ success: true, message: 'Logged out successfully' });
   } catch (err) {
     next(err);
@@ -100,9 +124,11 @@ const refreshHandler = asyncHandler(async (req, res) => {
     return res.status(400).json(fail('Refresh token is required'));
   }
   const result = await refreshAccessToken(refreshToken);
+  // Refresh tokens rotate on every use — keep the cookie in step with the new token.
+  res.cookie('refreshToken', result.refreshToken, REFRESH_COOKIE_OPTIONS);
   return res.status(200).json(ok({
     accessToken:  result.accessToken,
-    refreshToken: result.refreshToken,
+    refreshToken: bodyRefreshToken(req, result.refreshToken),
   }));
 });
 
@@ -168,4 +194,14 @@ const exportDataHandler = asyncHandler(async (req, res) => {
   return res.status(200).json(ok(data));
 });
 
-module.exports = { signupHandler, loginHandler, logoutHandler, refreshHandler, sessionHandler, switchProfileHandler, changePasswordHandler, listSessionsHandler, revokeSessionHandler, exportDataHandler };
+const forgotPasswordHandler = asyncHandler(async (req, res) => {
+  await requestPasswordReset(req.body.email);
+  return res.json(ok({ message: 'If an account exists for that email, we sent a reset code.' }));
+});
+
+const resetPasswordHandler = asyncHandler(async (req, res) => {
+  await resetPassword(req.body);
+  return res.json(ok({ message: 'Password updated successfully' }));
+});
+
+module.exports = { refreshTokenFromCookie, signupHandler, loginHandler, logoutHandler, refreshHandler, sessionHandler, switchProfileHandler, changePasswordHandler, forgotPasswordHandler, resetPasswordHandler, listSessionsHandler, revokeSessionHandler, exportDataHandler };
