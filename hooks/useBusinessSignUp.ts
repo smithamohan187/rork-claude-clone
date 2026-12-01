@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { signUp } from '@/api/services/authService';
-import { registerBusiness } from '@/api/services/businessService';
+import { registerBusiness, completeOnboarding } from '@/api/services/businessService';
 
 type StrengthLevel = 0 | 1 | 2 | 3 | 4;
 
@@ -97,12 +97,18 @@ export function useBusinessSignUp() {
       });
       await loginWithTokens(authData, email.trim().toLowerCase());
 
-      await registerBusiness({
+      const business = await registerBusiness({
         business_name: trimmedName,
         category_id: categoryId,
         business_type: 'goodwill',
         inhouse_referral: false,
       });
+
+      // Without this the dashboard gate (app/(tabs)/_layout.tsx) treats the business as unfinished
+      // and sends the new owner to "create business" again. It does not tick the checklist's
+      // "Complete your profile" item, which depends on the profile fields themselves. Must run
+      // before the profile switches to business below, which is what triggers the gate.
+      await completeOnboarding(business.id);
 
       // registerBusiness flips the active profile server-side; refreshProfiles re-hydrates
       // accountType from the session so the app actually renders the business dashboard.
