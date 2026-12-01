@@ -42,7 +42,6 @@ export default function SignInScreen() {
     identifier, setIdentifier,
     password, setPassword,
     identifierError, passwordError,
-    mode,
     loading, authError,
     handleLogin,
   } = useSignIn();
@@ -100,7 +99,9 @@ export default function SignInScreen() {
                     onChangeText={setIdentifier}
                     onFocus={() => setFocusedField('identifier')}
                     onBlur={() => setFocusedField(null)}
-                    keyboardType={mode === 'phone' ? 'phone-pad' : 'email-address'}
+                    // Keep one keyboard: switching it while the user types blocks letters and
+                    // "@" after a digit, and scrambles the text on web.
+                    keyboardType="email-address"
                     autoCapitalize="none"
                     autoCorrect={false}
                     testID="identifier-input"

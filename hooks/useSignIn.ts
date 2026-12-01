@@ -18,9 +18,12 @@ function isValidPhone(val: string): boolean {
 
 type InputMode = 'email' | 'phone' | 'unknown';
 
+// Only text made purely of phone characters counts as a phone number — an address like
+// "john2@…" has digits before its "@" and must not be treated (or stripped) as a phone number.
 function detectMode(val: string): InputMode {
   if (val.includes('@')) return 'email';
-  if (/\d/.test(val)) return 'phone';
+  const text = val.trim();
+  if (/^[\d\s()+-]+$/.test(text) && /\d/.test(text)) return 'phone';
   return 'unknown';
 }
 
@@ -181,7 +184,6 @@ export function useSignIn() {
     setIdentifier: clearErrors(setIdentifier),
     password,
     setPassword: clearErrors(setPassword),
-    mode,
     identifierError,
     passwordError,
     loading,
