@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Building2, Check, Gift, Lock, Share2, Tag, Trophy, Users, Zap } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, Building2, Check, Gift, Heart, Loader2, Lock, Share2, Tag, Trophy, Users, Zap } from "lucide-react";
 import { useBusinessProfile } from "@/hooks/useBusinessProfile";
 import { useBusinessContent } from "@/hooks/useBusinessContent";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useSavedBusiness } from "@/hooks/useSavedBusiness";
 import { AboutTab, EventsTab, OffersTab, PostsTab, ReviewsSection } from "./ContentTabs";
 import { formatNumber, initials } from "./format";
 import { EmptyBox, LockedBox, Panel, SectionError, SectionLoading, Stars } from "./parts";
+import { RatingForm } from "./RatingForm";
+import { SubscribeBanner, SuccessBanner } from "./WelcomeBanner";
 
 type TabKey = "offers" | "events" | "posts" | "about";
 const TABS: { key: TabKey; label: string }[] = [
@@ -20,7 +24,9 @@ const TABS: { key: TabKey; label: string }[] = [
 
 // Business profile (web version of app/business-profile/[id].tsx): cover and header on top, then
 // the tabs and reviews in the main column and the facts, subscribe button and rewards at the side.
-// Editing, the owner tools, chat, sharing and bookmarks are not on the web yet (see PORTING.md).
+// Editing, the owner tools, chat and sharing are not on the web yet (see PORTING.md).
+// Address options (same names as the app): ?subscribe=1 shows the "Subscribe" banner, and
+// ?welcomePoints=50 shows the "You're now a member" message.
 export function BusinessProfileView({ id }: { id: string }) {
   const profile = useBusinessProfile(id);
   const { business, isOwner } = profile;
@@ -28,10 +34,20 @@ export function BusinessProfileView({ id }: { id: string }) {
   const [coverFailed, setCoverFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
 
+  // Options from the page address (see the comment above the component).
+  const searchParams = useSearchParams();
+  const wantsSubscribeBanner = searchParams.get("subscribe") === "1";
+  const welcomePointsParam = searchParams.get("welcomePoints");
+  const [subscribeBannerClosed, setSubscribeBannerClosed] = useState(false);
+  const [subscribedNoticeClosed, setSubscribedNoticeClosed] = useState(false);
+  const [welcomeNoticeClosed, setWelcomeNoticeClosed] = useState(false);
+  const [subscribedFromBanner, setSubscribedFromBanner] = useState(false);
+
   // Owners can always see their content; everyone else has to subscribe first (like the app).
   const sub = useSubscription(id, Boolean(business) && !isOwner);
   const unlocked = isOwner || sub.isSubscribed;
   const content = useBusinessContent(id, Boolean(business) && unlocked);
+  const saved = useSavedBusiness(id, Boolean(business) && !isOwner);
 
   if (profile.isLoading) return <ProfileSkeleton />;
 
@@ -64,8 +80,40 @@ export function BusinessProfileView({ id }: { id: string }) {
     { key: "share", label: "Sharing points", value: cfg?.share_points ?? 0, Icon: Share2, tint: "bg-[#DBEAFE] text-[#2563EB]" },
   ];
 
+  // Welcome messages from the page address. The points are read as a plain whole number only.
+  const welcomePoints = welcomePointsParam && /^\d{1,9}$/.test(welcomePointsParam) ? Number(welcomePointsParam) : 0;
+  const showWelcomeNotice = welcomePointsParam !== null && !welcomeNoticeClosed;
+  const showSubscribeBanner = wantsSubscribeBanner && !subscribeBannerClosed && !isOwner && !sub.statusLoading && !sub.isSubscribed;
+  const showSubscribedNotice = subscribedFromBanner && sub.isSubscribed && !subscribedNoticeClosed;
+
   return (
     <Shell>
+      {showWelcomeNotice ? (
+        <SuccessBanner
+          message={
+            welcomePoints > 0
+              ? `You're now a member of ${business.name}! You've been credited ${welcomePoints} welcome points.`
+              : `You're now a member of ${business.name}!`
+          }
+          onDismiss={() => setWelcomeNoticeClosed(true)}
+        />
+      ) : null}
+      {showSubscribeBanner ? (
+        <SubscribeBanner
+          name={business.name}
+          points={cfg?.welcome_bonus_points ?? business.welcome_bonus_points}
+          busy={sub.isToggling}
+          onSubscribe={() => {
+            setSubscribedFromBanner(true);
+            sub.subscribe();
+          }}
+          onDismiss={() => setSubscribeBannerClosed(true)}
+        />
+      ) : null}
+      {showSubscribedNotice ? (
+        <SuccessBanner message={`You're now subscribed to ${business.name}!`} onDismiss={() => setSubscribedNoticeClosed(true)} />
+      ) : null}
+
       {/* Cover picture with the logo overlapping its bottom edge */}
       <div className="relative">
         <div className="relative h-44 overflow-hidden rounded-[20px] bg-gradient-to-br from-primary to-brand-dark sm:h-56 lg:h-64">
@@ -76,6 +124,9 @@ export function BusinessProfileView({ id }: { id: string }) {
           <div className="absolute inset-0 bg-black/10" aria-hidden />
         </div>
         <BackLink />
+        {!isOwner ? (
+          <BookmarkButton isSaved={saved.isSaved} isSaving={saved.isSaving} onToggle={saved.toggle} error={saved.errorMessage} onCloseError={saved.clearError} />
+        ) : null}
       </div>
 
       <header className="relative -mt-12 flex flex-col gap-3 px-2 sm:px-6 md:flex-row md:items-start md:gap-6">
@@ -210,7 +261,18 @@ export function BusinessProfileView({ id }: { id: string }) {
             reviews={profile.reviews}
             loading={profile.reviewsLoading}
             error={profile.reviewsError}
-          />
+            canRate={unlocked && !isOwner}
+          >
+            <RatingForm
+              businessId={id}
+              businessName={business.name}
+              isOwner={isOwner}
+              isSubscribed={sub.isSubscribed}
+              subscriptionLoading={sub.statusLoading}
+              onSubscribe={sub.subscribe}
+              subscribing={sub.isToggling}
+            />
+          </ReviewsSection>
         </div>
         <aside className="flex flex-col gap-4 lg:col-start-2 lg:row-start-2">
           <Panel title="Ways to earn" icon={<Zap size={16} className="text-gold" fill="currentColor" aria-hidden />}>
@@ -275,6 +337,49 @@ function BackLink() {
       <ArrowLeft size={16} aria-hidden />
       Businesses
     </Link>
+  );
+}
+
+// Heart button on the cover (the app's bookmark): filled red when saved. A failed save shows a small message under it.
+function BookmarkButton({
+  isSaved,
+  isSaving,
+  onToggle,
+  error,
+  onCloseError,
+}: {
+  isSaved: boolean;
+  isSaving: boolean;
+  onToggle: () => void;
+  error: string | null;
+  onCloseError: () => void;
+}) {
+  return (
+    <div className="absolute top-3 right-3 flex flex-col items-end gap-2">
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={isSaving}
+        aria-pressed={isSaved}
+        aria-label={isSaved ? "Remove bookmark" : "Bookmark this business"}
+        title={isSaved ? "Remove bookmark" : "Bookmark this business"}
+        className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-white/95 shadow-[0_2px_8px_rgba(0,0,0,0.16)] outline-none transition hover:bg-white focus-visible:ring-4 focus-visible:ring-white/70 disabled:cursor-wait"
+      >
+        {isSaving ? (
+          <Loader2 size={20} className="animate-spin text-muted-foreground" aria-hidden />
+        ) : (
+          <Heart size={20} className={isSaved ? "text-destructive" : "text-[#888780]"} fill={isSaved ? "currentColor" : "none"} aria-hidden />
+        )}
+      </button>
+      {error ? (
+        <p role="alert" className="flex max-w-[260px] items-start gap-2 rounded-xl bg-white px-3 py-2 text-[13px] text-destructive shadow-[0_6px_18px_rgba(0,0,0,0.16)]">
+          <span className="min-w-0 break-words">{error}</span>
+          <button type="button" onClick={onCloseError} aria-label="Dismiss" className="cursor-pointer font-bold outline-none focus-visible:underline">
+            ×
+          </button>
+        </p>
+      ) : null}
+    </div>
   );
 }
 

@@ -245,11 +245,14 @@ Billing:
     (`lib/returnTo.ts`, same-site paths only). **Deploy the backend change** or the endpoints stay open.
     Still open: `GET /businesses/:id` (business profile) keeps optional auth for now because the QR landing
     `b/[id]` and shared links may need it.
-19. **Business profile on web is the read-only visitor view (2026-12-02).** Ported: cover/logo/name/category/rating, stats, Subscribe / Unsubscribe,
+19. **Business profile on web is the visitor view plus ratings, bookmark and welcome banners (2026-12-02).** Ported: cover/logo/name/category/rating, stats, Subscribe / Unsubscribe,
     Offers / Events / Posts tabs (subscribers and the owner only, like the app; read-only cards, no like/comment/share/save), About (contact + hours),
-    ratings and reviews (read-only), Ways to earn and the rewards catalog. **Not ported — decide / do later:** inline edit mode and the owner tools (edit
+    ratings and reviews (read, and write / update / remove your own rating: subscribers only, owners cannot rate their own business, up to 300 characters, like the app),
+    the bookmark heart (hidden for owners, instant with undo on error), the `?subscribe=1` "Subscribe to X" banner (closable) and the `?welcomePoints=N` "You're now a member" message
+    (the sign-in `?next=` return keeps both), Ways to earn and the rewards catalog. **Still not ported - decide / do later:** inline edit mode and the owner tools (edit
     photos, QR code, Invite Customers, Members tab, enable/disable offers; owners just see a note pointing to the app); Message button (waits for chat, #3);
-    bookmark/heart, share and referral card; rating/review writing (the "Rate this business" sheet); likes and comments on offers/events/posts; opening an
-    offer, event or post in its own page (those screens are not ported yet); the "subscribe=1" welcome banner and deep-link params; a map for the address
-    (needs a map decision, see `/map`). The page has a `export const instant = false` because its content only appears after the browser knows the visitor is
+    share and the referral card; likes and comments on offers/events/posts; opening an offer, event or post in its own page (those screens are not ported yet);
+    nothing on the web yet sends visitors here with `?subscribe=1` or `?welcomePoints=N` (the QR landing `b/[id]`, #1, and the invite / share link handling, #8, are not built; the page only reads the params);
+    a map for the address (needs a map decision, see `/map`). The review list shows the latest 20 (the app shows 5 written ones; no paging, same as the app's "Planned next").
+    The page has a `export const instant = false` because its content only appears after the browser knows the visitor is
     signed in. Also seen (not mine): the dev server logs an "instant navigation" error for `/businesses` for the same reason; fix it the same way if wanted.

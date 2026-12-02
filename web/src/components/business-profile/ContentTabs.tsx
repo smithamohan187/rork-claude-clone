@@ -269,6 +269,8 @@ export function ReviewsSection({
   reviews,
   loading,
   error,
+  canRate = false,
+  children,
 }: {
   average: number;
   count: number;
@@ -276,16 +278,20 @@ export function ReviewsSection({
   reviews: ReviewItem[];
   loading: boolean;
   error: string | null;
+  canRate?: boolean;
+  // The "rate this business" form, shown above the numbers (it decides for itself who may rate).
+  children?: React.ReactNode;
 }) {
   const written = reviews.filter((r) => r.review_text);
   return (
     <Panel title="Ratings & reviews">
+      {children}
       {loading ? (
         <SectionLoading label="Loading reviews..." />
       ) : error ? (
         <SectionError message={error} />
       ) : count === 0 ? (
-        <p className="text-[14px] text-muted-foreground">No ratings yet. Subscribers can rate this business in the TouchPoints app.</p>
+        <p className="text-[14px] text-muted-foreground">{canRate ? "No ratings yet — be the first!" : "No ratings yet"}</p>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,260px)_1fr]">
           <div>
