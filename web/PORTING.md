@@ -25,8 +25,8 @@ dropped). `b/[id]` and `s/[code]` currently exist on the backend domain — see 
 ## Phase 0 — Foundation & public entry (start here)
 
 - [x] approved — Foundation: API client, auth context, sign-in logic, dashboard placeholder (built in setup)
-- [ ] ported — `app/index.tsx` → `/` &nbsp; Home / role select · **Unsplash background + green overlay** (replaces the temporary landing page)
-- [ ] ported — `app/(auth)/sign-in.tsx` → `/sign-in` &nbsp; **restyle** with `auth-bg.png` + white card (logic already works)
+- [x] approved — `app/index.tsx` → `/` &nbsp; Home / role select · **Unsplash background + green overlay** (replaces the temporary landing page)
+- [x] approved — `app/(auth)/sign-in.tsx` → `/sign-in` &nbsp; **restyle** with `auth-bg.png` + white card (logic already works)
 - [ ] ported — `app/(auth)/sign-up.tsx` → `/sign-up` &nbsp; Customer sign-up · `auth-bg.png`
 - [ ] ported — `app/(auth)/business-sign-up.tsx` → `/business-sign-up` &nbsp; Business sign-up · `auth-bg.png`
 - [ ] ported — `app/forgot-password.tsx` → `/forgot-password`
@@ -45,7 +45,7 @@ dropped). `b/[id]` and `s/[code]` currently exist on the backend domain — see 
 
 - [ ] ported — `app/(tabs)/marketplace/businessDirectory.tsx` → `/businesses` &nbsp; Business directory
 - [ ] todo — `app/(tabs)/marketplace/index.tsx` → `/marketplace`
-- [ ] todo — `app/business-profile/[id].tsx` → `/business-profile/[id]` &nbsp; Business profile
+- [ ] ported — `app/business-profile/[id].tsx` → `/business-profile/[id]` &nbsp; Business profile (read-only + subscribe; see Needs human #19)
 - [ ] todo — `app/business/[id].tsx` → `/business/[id]`
 - [ ] todo — `app/b/[id].tsx` → `/b/[id]` &nbsp; QR "scan to subscribe" landing · **blocked on Needs human #1**
 - [ ] todo — `app/view-offer.tsx` → `/offers/[id]`
@@ -226,8 +226,7 @@ Billing:
     visitor to `/sign-in` after 4 seconds. The `next dev` server on port 3001 that was already running did not
     pick up the new `light-green` colour token (a stale stylesheet): restart it to see the pale-green icon circle
     on phones. A production build is fine.
-15. **Directory cards link to `/business-profile/[id]`, which is not ported yet:** clicking a business gives the 404
-    page until that screen is done. The directory also has no sort option (the backend always sorts by subscribers,
+15. **Directory cards now link to `/business-profile/[id]`, which is ported (signed-in only).** The directory still has no sort option (the backend always sorts by subscribers,
     then name) and no city / distance filter (the backend only takes `search`, `category` and `page`, 20 per page).
 16. **Site header (new shared `SiteHeader`):** logo, "Businesses", Sign in / Sign up (or Dashboard when signed in),
     used by `app/(app)/businesses/layout.tsx` for now (it will be replaced by the signed-in app shell, and the
@@ -246,3 +245,11 @@ Billing:
     (`lib/returnTo.ts`, same-site paths only). **Deploy the backend change** or the endpoints stay open.
     Still open: `GET /businesses/:id` (business profile) keeps optional auth for now because the QR landing
     `b/[id]` and shared links may need it.
+19. **Business profile on web is the read-only visitor view (2026-12-02).** Ported: cover/logo/name/category/rating, stats, Subscribe / Unsubscribe,
+    Offers / Events / Posts tabs (subscribers and the owner only, like the app; read-only cards, no like/comment/share/save), About (contact + hours),
+    ratings and reviews (read-only), Ways to earn and the rewards catalog. **Not ported — decide / do later:** inline edit mode and the owner tools (edit
+    photos, QR code, Invite Customers, Members tab, enable/disable offers; owners just see a note pointing to the app); Message button (waits for chat, #3);
+    bookmark/heart, share and referral card; rating/review writing (the "Rate this business" sheet); likes and comments on offers/events/posts; opening an
+    offer, event or post in its own page (those screens are not ported yet); the "subscribe=1" welcome banner and deep-link params; a map for the address
+    (needs a map decision, see `/map`). The page has a `export const instant = false` because its content only appears after the browser knows the visitor is
+    signed in. Also seen (not mine): the dev server logs an "instant navigation" error for `/businesses` for the same reason; fix it the same way if wanted.
