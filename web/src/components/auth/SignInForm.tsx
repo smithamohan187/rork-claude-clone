@@ -6,6 +6,7 @@ import { useSignIn } from "@/hooks/useSignIn";
 import { AUTH_TEXT_LINK, AuthChecking, AuthSubmitButton, PasswordToggle } from "./AuthControls";
 import { AuthField } from "./AuthField";
 import { AuthShell } from "./AuthShell";
+import { SplitHeading } from "./FormParts";
 
 // The sign-in card — web version of app/(auth)/sign-in.tsx.
 export function SignInForm() {
@@ -24,19 +25,7 @@ export function SignInForm() {
 
   return (
     <AuthShell layout="split">
-      {/* Heading: sits above the form on phones, becomes a green side panel on larger screens. */}
-      <div className="mb-[22px] md:mb-0 md:flex md:flex-col md:justify-center md:bg-brand-dark md:p-10 md:text-white lg:p-12">
-        <p className="mb-8 hidden items-center gap-2 text-lg font-bold md:flex">
-          <span aria-hidden className="size-2.5 rounded-full bg-white" />
-          TouchPoint
-        </p>
-        <h1 className="text-[28px] leading-9 font-bold tracking-[-0.4px] md:text-4xl md:leading-11">
-          Welcome back
-        </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground md:mt-3 md:text-base md:text-white/80">
-          Sign in to continue
-        </p>
-      </div>
+      <SplitHeading title="Welcome back" subtitle="Sign in to continue" />
 
       <div className="md:flex md:min-h-[440px] md:flex-col md:justify-center md:p-10 lg:p-12">
         {!showForm ? (

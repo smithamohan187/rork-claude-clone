@@ -45,3 +45,12 @@ export function toSignUpMessage(err: unknown): string {
   if (message.startsWith('"email"')) return "Enter a valid email address";
   return "Some of your details weren't accepted. Please check them and try again.";
 }
+
+// Backend validation messages start with a quoted field name (e.g. '"email" must be a valid
+// email'). Swap those for words a visitor understands; other messages pass through unchanged.
+export function toApiFieldMessage(message: string): string {
+  if (!message.startsWith('"')) return message;
+  if (message.startsWith('"email"')) return "Enter a valid email address.";
+  if (message.startsWith('"code"')) return "Enter the 6-digit code from your email.";
+  return "Some of your details weren't accepted. Please check them and try again.";
+}

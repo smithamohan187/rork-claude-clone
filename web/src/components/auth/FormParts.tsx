@@ -87,3 +87,41 @@ export function SuccessNotice({ message }: { message: string | null }) {
     </div>
   );
 }
+
+// The heading of a short ("split") auth card: sits above the form on phones and becomes the
+// green side panel on larger screens. "children" is extra text under the subtitle.
+export function SplitHeading({
+  title,
+  subtitle,
+  icon,
+  children,
+}: {
+  title: string;
+  subtitle?: ReactNode;
+  icon?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="mb-[22px] md:mb-0 md:flex md:flex-col md:justify-center md:bg-brand-dark md:p-10 md:text-white lg:p-12">
+      <p className="mb-8 hidden items-center gap-2 text-lg font-bold md:flex">
+        <span aria-hidden className="size-2.5 rounded-full bg-white" />
+        TouchPoint
+      </p>
+      {icon && (
+        <span
+          aria-hidden
+          className="mb-4 flex size-14 items-center justify-center rounded-full bg-light-green text-brand-dark md:bg-white/15 md:text-white"
+        >
+          {icon}
+        </span>
+      )}
+      <h1 className="text-[28px] leading-9 font-bold tracking-[-0.4px] md:text-4xl md:leading-11">{title}</h1>
+      {subtitle && (
+        <p className="mt-1.5 text-sm break-words text-muted-foreground md:mt-3 md:text-base md:text-white/80">
+          {subtitle}
+        </p>
+      )}
+      {children}
+    </div>
+  );
+}

@@ -82,3 +82,27 @@ export async function signOut(): Promise<void> {
   await apiClient.post("/auth/logout", {});
   setAccessToken(null);
 }
+
+// Asks the backend to email a 6-digit password reset code (POST /auth/forgot-password).
+// The backend answers "ok" for any valid email, so this never reveals whether an account exists.
+export async function requestPasswordReset(email: string): Promise<void> {
+  const result = await apiClient.post("/auth/forgot-password", { email });
+  if (!result.success) {
+    throw new Error(result.error ?? "We could not send the code. Please try again.");
+  }
+}
+
+// Body of POST /auth/reset-password (rules live in resetPasswordSchema in auth.schema.js).
+export interface ResetPasswordPayload {
+  email: string;
+  code: string;
+  newPassword: string;
+}
+
+// Sets a new password using the emailed code. This also signs the user out on every device.
+export async function resetPassword(payload: ResetPasswordPayload): Promise<void> {
+  const result = await apiClient.post("/auth/reset-password", payload);
+  if (!result.success) {
+    throw new Error(result.error ?? "We could not reset your password. Please try again.");
+  }
+}

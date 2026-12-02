@@ -6,12 +6,10 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
+import { queueWelcomeToast } from "@/lib/welcomeToast";
 import { useBusinessCategories } from "@/hooks/useCategories";
 import { completeOnboarding, registerBusiness } from "@/lib/api/services/business.service";
 import { checkedString, computeStrength, EMAIL_PATTERN, passwordProblem, toSignUpMessage } from "@/lib/authRules";
-
-// How long the success message stays up before moving on (same as the app's snackbar).
-const SUCCESS_MESSAGE_MS = 3000;
 
 // What is wrong with the business name, or null if it is fine. The name is also sent as the
 // account's full_name, so the backend's 2–100 character limit applies.
@@ -87,15 +85,13 @@ export function useBusinessSignUp() {
     if (!authLoading && isAuthenticated && !holdRedirect) router.replace("/dashboard");
   }, [authLoading, isAuthenticated, holdRedirect, router]);
 
-  // All done: show the message for a moment, then carry on into the site.
+  // Signed up: go straight to the dashboard, which shows the welcome message as a toast.
   useEffect(() => {
     if (!succeeded) return;
-    const timer = setTimeout(() => {
-      // Don't leave the typed details behind for the next person on this browser.
-      reset(EMPTY_FORM);
-      router.replace("/dashboard");
-    }, SUCCESS_MESSAGE_MS);
-    return () => clearTimeout(timer);
+    queueWelcomeToast("Business account created! Let's finish setting things up.");
+    // Don't leave the typed details behind for the next person on this browser.
+    reset(EMPTY_FORM);
+    router.replace("/dashboard");
   }, [succeeded, reset, router]);
 
   // Next.js keeps this page alive (hidden) after you navigate away, so wipe the passwords

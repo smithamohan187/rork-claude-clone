@@ -4,7 +4,7 @@ import { useSignUp } from "@/hooks/useSignUp";
 import { AuthChecking, PasswordToggle } from "./AuthControls";
 import { AuthField } from "./AuthField";
 import { AuthShell } from "./AuthShell";
-import { FieldLabel, FormError, FormSection, SignUpFooter, SuccessNotice } from "./FormParts";
+import { FieldLabel, FormError, FormSection, SignUpFooter } from "./FormParts";
 import { InterestPicker } from "./InterestPicker";
 import { PasswordStrength } from "./PasswordStrength";
 
@@ -31,7 +31,6 @@ export function SignUpForm() {
   return (
     <AuthShell
       layout="wide"
-      notice={<SuccessNotice message={succeeded ? "Registration successful! Welcome to TouchPoints." : null} />}
     >
       <h1 className="text-[26px] leading-8 font-bold tracking-[-0.4px]">Create your account</h1>
       <div aria-hidden className="mt-2.5 mb-5 h-1 w-9 rounded-full bg-primary" />

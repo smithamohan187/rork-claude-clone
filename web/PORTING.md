@@ -29,15 +29,21 @@ dropped). `b/[id]` and `s/[code]` currently exist on the backend domain — see 
 - [ ] ported — `app/(auth)/sign-in.tsx` → `/sign-in` &nbsp; **restyle** with `auth-bg.png` + white card (logic already works)
 - [ ] ported — `app/(auth)/sign-up.tsx` → `/sign-up` &nbsp; Customer sign-up · `auth-bg.png`
 - [ ] ported — `app/(auth)/business-sign-up.tsx` → `/business-sign-up` &nbsp; Business sign-up · `auth-bg.png`
-- [ ] todo — `app/forgot-password.tsx` → `/forgot-password`
+- [ ] ported — `app/forgot-password.tsx` → `/forgot-password`
 - [ ] skip — `app/otp-request.tsx` → `/otp-request` &nbsp; no OTP sign-in on web (see Needs human #7)
 - [ ] skip — `app/otp-verify.tsx` → `/otp-verify` &nbsp; no OTP sign-in on web (see Needs human #7)
-- [ ] todo — `app/password-reset-sent.tsx` → `/password-reset-sent`
-- [ ] todo — `app/+not-found.tsx` → `/not-found` (Next `not-found.tsx`)
+- [ ] ported — `app/password-reset-sent.tsx` → `/password-reset-sent`
+- [ ] ported — `app/+not-found.tsx` → `/not-found` (Next `not-found.tsx`)
 
-## Phase 1 — Public pages (SEO, no sign-in needed)
+## Phase 1 — Browsing pages (in the app these are only reachable after signing in)
 
-- [ ] todo — `app/(tabs)/marketplace/businessDirectory.tsx` → `/businesses` &nbsp; Business directory
+> **Correction (2026-12-02):** this phase used to be called "Public pages (SEO, no sign-in needed)".
+> That was wrong: in the mobile app a customer or business must be logged in to see these screens, so
+> the website should treat them as signed-in pages too. Only the legal/help pages
+> (`privacy-policy`, `terms-conditions`, `help-support`) and the QR landing `b/[id]` are meant to be
+> reachable without signing in — confirm those with the owner before porting. `/businesses` has been moved behind sign-in — see Needs human #18.
+
+- [ ] ported — `app/(tabs)/marketplace/businessDirectory.tsx` → `/businesses` &nbsp; Business directory
 - [ ] todo — `app/(tabs)/marketplace/index.tsx` → `/marketplace`
 - [ ] todo — `app/business-profile/[id].tsx` → `/business-profile/[id]` &nbsp; Business profile
 - [ ] todo — `app/business/[id].tsx` → `/business/[id]`
@@ -215,3 +221,28 @@ Billing:
     business name, both of which the backend rejects; and it never sets the auth redirect hold, so
     `app/(auth)/_layout.tsx` looks likely to jump to the feed as soon as the account is created,
     hiding the success message or a business-step error. The web form follows the backend rules.
+14. **Forgot password on web: two screens ported together** (`/forgot-password` then `/password-reset-sent?email=...`),
+    because the flow only works as a pair. After a reset the page shows "Password Updated" and sends the
+    visitor to `/sign-in` after 4 seconds. The `next dev` server on port 3001 that was already running did not
+    pick up the new `light-green` colour token (a stale stylesheet): restart it to see the pale-green icon circle
+    on phones. A production build is fine.
+15. **Directory cards link to `/business-profile/[id]`, which is not ported yet:** clicking a business gives the 404
+    page until that screen is done. The directory also has no sort option (the backend always sorts by subscribers,
+    then name) and no city / distance filter (the backend only takes `search`, `category` and `page`, 20 per page).
+16. **Site header (new shared `SiteHeader`):** logo, "Businesses", Sign in / Sign up (or Dashboard when signed in),
+    used by `app/(app)/businesses/layout.tsx` for now (it will be replaced by the signed-in app shell, and the
+    signed-out buttons will no longer be needed there). Confirm the wording and links, and whether `/` should get it too
+    (see #5). Business logos use a plain `<img>` (not `next/image`) because the backend host is not allowed in
+    `next.config.ts`; add the production image host there if you want optimised images.
+17. ~~Server-side loading~~ — removed: `/businesses` now loads in the browser after sign-in (see #18).
+18. **Phase 1 pages are not public — resolved for `/businesses` (2026-12-02):** the app shows the directory,
+    marketplace, business profile, offers, events and posts only after sign-in, so `/businesses` now lives at
+    `app/(app)/businesses/`, wrapped in the new `components/RequireAuth.tsx` (signed-out visitors go to `/sign-in`;
+    nothing is loaded for them), is `noindex`, and the server-side cached loaders (`lib/directoryData.ts`) were
+    deleted. Port the rest of Phase 1 the same way (inside `(app)`, behind `RequireAuth`) except pages the owner
+    confirms as public (privacy policy, terms, help, `b/[id]`). Done too: the backend directory endpoints
+    (`GET /businessdirectory` and `/businessdirectory/categories`) now require sign-in (`authenticate`), and
+    `RequireAuth` sends signed-out visitors to `/sign-in?next=<page>` so sign-in returns them there
+    (`lib/returnTo.ts`, same-site paths only). **Deploy the backend change** or the endpoints stay open.
+    Still open: `GET /businesses/:id` (business profile) keeps optional auth for now because the QR landing
+    `b/[id]` and shared links may need it.

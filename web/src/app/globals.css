@@ -10,6 +10,7 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --color-brand-dark: var(--brand-dark);
+  --color-light-green: var(--light-green);
   --color-brand-icon: var(--brand-icon);
   --color-brand-icon-halo: var(--brand-icon-halo);
   --color-home-overlay: var(--home-overlay);
@@ -72,6 +73,7 @@
   --primary: #00b246; /* TouchPoints brand green (matches app Colors.primary) */
   --primary-foreground: #ffffff;
   --brand-dark: #1a5c35; /* app primaryDark */
+  --light-green: #e6f7ec; /* app primaryLight */
   --brand-icon: #4caf50; /* onboarding icon green (app/index.tsx) */
   --brand-icon-halo: rgb(56 180 90 / 0.18);
   --home-overlay: rgb(10 40 20 / 0.62);

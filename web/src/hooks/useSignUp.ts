@@ -6,10 +6,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
+import { queueWelcomeToast } from "@/lib/welcomeToast";
 import { checkedString, computeStrength, EMAIL_PATTERN, passwordProblem, toSignUpMessage } from "@/lib/authRules";
-
-// How long the success message stays up before moving on (same as the app's snackbar).
-const SUCCESS_MESSAGE_MS = 3000;
 
 // What is wrong with the full name, or null if it is fine.
 function nameProblem(name: string): string | null {
@@ -88,15 +86,13 @@ export function useSignUp() {
     if (!authLoading && isAuthenticated && !holdRedirect) router.replace("/dashboard");
   }, [authLoading, isAuthenticated, holdRedirect, router]);
 
-  // Account created: show the message for a moment, then carry on into the site.
+  // Signed up: go straight to the dashboard, which shows the welcome message as a toast.
   useEffect(() => {
     if (!succeeded) return;
-    const timer = setTimeout(() => {
-      // Don't leave the typed details behind for the next person on this browser.
-      reset(EMPTY_FORM);
-      router.replace("/dashboard");
-    }, SUCCESS_MESSAGE_MS);
-    return () => clearTimeout(timer);
+    queueWelcomeToast("Registration successful! Welcome to TouchPoints.");
+    // Don't leave the typed details behind for the next person on this browser.
+    reset(EMPTY_FORM);
+    router.replace("/dashboard");
   }, [succeeded, reset, router]);
 
   // Next.js keeps this page alive (hidden) after you navigate away, so wipe the passwords

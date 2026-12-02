@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { toPlainMessage } from "@/lib/errors";
+import { readReturnTo } from "@/lib/returnTo";
 
 // Says what is wrong with the "email or phone" box, or null if it is fine.
 // Same limits as the backend loginSchema: an email, or a phone number of 10–15 digits.
@@ -59,9 +60,10 @@ export function useSignIn() {
     reValidateMode: "onSubmit",
   });
 
-  // Signed in (just now, or already had a valid session)? Leave this page.
+  // Signed in (just now, or already had a valid session)? Leave this page, going back to the
+  // page the visitor first asked for (?next=) if there was one.
   useEffect(() => {
-    if (!authLoading && isAuthenticated) router.replace("/dashboard");
+    if (!authLoading && isAuthenticated) router.replace(readReturnTo() ?? "/dashboard");
   }, [authLoading, isAuthenticated, router]);
 
   // Next.js keeps this page alive (hidden) after you navigate away, so wipe the password

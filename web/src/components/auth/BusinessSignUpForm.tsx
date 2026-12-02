@@ -5,7 +5,7 @@ import { AUTH_TEXT_LINK, AuthChecking, PasswordToggle } from "./AuthControls";
 import { AuthField } from "./AuthField";
 import { AuthSelect } from "./AuthSelect";
 import { AuthShell } from "./AuthShell";
-import { FieldLabel, FormError, FormSection, SignUpFooter, SuccessNotice } from "./FormParts";
+import { FieldLabel, FormError, FormSection, SignUpFooter } from "./FormParts";
 import { PasswordStrength } from "./PasswordStrength";
 
 // The business sign-up card — web version of app/(auth)/business-sign-up.tsx.
@@ -32,11 +32,6 @@ export function BusinessSignUpForm() {
   return (
     <AuthShell
       layout="wide"
-      notice={
-        <SuccessNotice
-          message={succeeded ? "Business account created! Let's finish setting things up." : null}
-        />
-      }
     >
       <h1 className="text-[26px] leading-8 font-bold tracking-[-0.4px]">Set up your business</h1>
       <p className="mt-1.5 text-[13px] text-muted-foreground">
