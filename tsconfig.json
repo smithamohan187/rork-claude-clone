@@ -13,5 +13,6 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
-, "backend/src/config/database.js"  ]
+, "backend/src/config/database.js"  ],
+  "exclude": ["node_modules", "web"]
 }

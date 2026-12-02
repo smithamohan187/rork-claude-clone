@@ -1,0 +1,217 @@
+# Web Porting Queue
+
+Work list for the `web-porter` agent (`.claude/agents/web-porter.md`). One screen per run, in the
+order below. The agent never commits — you review each screen, commit it yourself, then mark it
+`approved`.
+
+**Status key:** `todo` → `ported` (agent finished, waiting for your review) → `approved` (you
+reviewed it and committed). Also: `blocked` (needs something from you — see Needs human) and
+`skip` (intentionally not ported to web).
+
+**Theme reminder:** same colours, Inter font and radii as the mobile app. Home page uses the
+Unsplash background with the green overlay; sign-in / sign-up use `auth-bg.png` with a white card.
+
+**Forms on larger screens:** lay them out like normal web forms, not a tall narrow phone column: a
+wide card with fields in two columns and a compact submit button (see `/sign-up`:
+`<AuthShell layout="wide">`). Short forms get a two-panel card (see `/sign-in`:
+`<AuthShell layout="split">`). Every form must be responsive: single column on phones, no sideways
+scrolling from 320px up to large desktop screens.
+
+**Route note:** web routes mirror the mobile routes (route groups like `(auth)` and `(tabs)` are
+dropped). `b/[id]` and `s/[code]` currently exist on the backend domain — see Needs human #1.
+
+---
+
+## Phase 0 — Foundation & public entry (start here)
+
+- [x] approved — Foundation: API client, auth context, sign-in logic, dashboard placeholder (built in setup)
+- [ ] ported — `app/index.tsx` → `/` &nbsp; Home / role select · **Unsplash background + green overlay** (replaces the temporary landing page)
+- [ ] ported — `app/(auth)/sign-in.tsx` → `/sign-in` &nbsp; **restyle** with `auth-bg.png` + white card (logic already works)
+- [ ] ported — `app/(auth)/sign-up.tsx` → `/sign-up` &nbsp; Customer sign-up · `auth-bg.png`
+- [ ] ported — `app/(auth)/business-sign-up.tsx` → `/business-sign-up` &nbsp; Business sign-up · `auth-bg.png`
+- [ ] todo — `app/forgot-password.tsx` → `/forgot-password`
+- [ ] skip — `app/otp-request.tsx` → `/otp-request` &nbsp; no OTP sign-in on web (see Needs human #7)
+- [ ] skip — `app/otp-verify.tsx` → `/otp-verify` &nbsp; no OTP sign-in on web (see Needs human #7)
+- [ ] todo — `app/password-reset-sent.tsx` → `/password-reset-sent`
+- [ ] todo — `app/+not-found.tsx` → `/not-found` (Next `not-found.tsx`)
+
+## Phase 1 — Public pages (SEO, no sign-in needed)
+
+- [ ] todo — `app/(tabs)/marketplace/businessDirectory.tsx` → `/businesses` &nbsp; Business directory
+- [ ] todo — `app/(tabs)/marketplace/index.tsx` → `/marketplace`
+- [ ] todo — `app/business-profile/[id].tsx` → `/business-profile/[id]` &nbsp; Business profile
+- [ ] todo — `app/business/[id].tsx` → `/business/[id]`
+- [ ] todo — `app/b/[id].tsx` → `/b/[id]` &nbsp; QR "scan to subscribe" landing · **blocked on Needs human #1**
+- [ ] todo — `app/view-offer.tsx` → `/offers/[id]`
+- [ ] todo — `app/view-event.tsx` → `/events/[id]`
+- [ ] todo — `app/view-post.tsx` → `/posts/[id]`
+- [ ] todo — `app/offers.tsx` → `/offers`
+- [ ] todo — `app/promotion/[id].tsx` → `/promotion/[id]`
+- [ ] todo — `app/product/[id].tsx` → `/product/[id]`
+- [ ] todo — `app/full-map.tsx` → `/map` &nbsp; Map of businesses
+- [ ] todo — `app/privacy-policy.tsx` → `/privacy-policy`
+- [ ] todo — `app/terms-conditions.tsx` → `/terms-conditions`
+- [ ] todo — `app/help-support.tsx` → `/help-support`
+
+## Phase 2 — Customer app (signed in)
+
+Navigation shell first (sidebar/top bar replacing the mobile bottom tabs):
+
+- [ ] todo — `app/(tabs)/_layout.tsx` → `(app)/layout.tsx` &nbsp; App shell + navigation
+- [ ] todo — `app/(tabs)/feed/index.tsx` → `/feed` &nbsp; Home feed
+- [ ] todo — `app/(tabs)/feed/community.tsx` → `/feed/community`
+- [ ] todo — `app/(tabs)/feed/personalised.tsx` → `/feed/personalised`
+- [ ] todo — `app/(tabs)/feed/notifications.tsx` → `/notifications`
+- [ ] todo — `app/(tabs)/rewards/index.tsx` → `/rewards` &nbsp; Points, tiers, rewards
+- [ ] todo — `app/(tabs)/rewards/coupons.tsx` → `/rewards/coupons`
+- [ ] todo — `app/coupon/[id].tsx` → `/coupon/[id]`
+- [ ] todo — `app/scan-coupon.tsx` → `/scan-coupon` &nbsp; camera/QR — needs a web approach · **decide**
+- [ ] todo — `app/subscribed-businesses.tsx` → `/subscribed-businesses`
+- [ ] todo — `app/manage-subscription.tsx` → `/manage-subscription`
+- [ ] todo — `app/saved-activity.tsx` → `/saved`
+- [ ] todo — `app/(tabs)/profile/index.tsx` → `/profile`
+- [ ] todo — `app/user-profile.tsx` → `/user-profile` &nbsp; includes tier badge
+- [ ] todo — `app/my-profile.tsx` → `/my-profile`
+- [ ] todo — `app/public-profile.tsx` → `/public-profile`
+- [ ] todo — `app/my-referrals.tsx` → `/my-referrals`
+- [ ] todo — `app/invite.tsx` → `/invite`
+- [ ] todo — `app/invite-friends/contacts.tsx` → `/invite-friends/contacts` &nbsp; no phone contacts on web → **invite by email address instead**
+- [ ] todo — `app/referral-request.tsx` → `/referral-request`
+- [ ] todo — `app/referral-tracking.tsx` → `/referral-tracking`
+- [ ] todo — `app/personalised-request.tsx` → `/personalised-request`
+- [ ] todo — `app/new-member-onboarding.tsx` → `/onboarding`
+- [ ] todo — `app/feed-preview/user-feed.tsx` → `/feed-preview/user-feed`
+- [ ] todo — `app/feed-preview/new-user-feed.tsx` → `/feed-preview/new-user-feed`
+- [ ] todo — `app/share-email.tsx` → `/share-email`
+- [ ] todo — `app/share-sms.tsx` → `/share-sms` &nbsp; web version = **email share**
+
+Account & settings:
+
+- [ ] todo — `app/change-password.tsx` → `/settings/change-password`
+- [ ] todo — `app/privacy-security.tsx` → `/settings/privacy-security`
+- [ ] todo — `app/active-sessions.tsx` → `/settings/active-sessions`
+- [ ] todo — `app/download-data.tsx` → `/settings/download-data`
+- [ ] todo — `app/notification-preferences.tsx` → `/settings/notifications`
+- [ ] todo — `app/delete-account.tsx` → `/settings/delete-account`
+
+## Phase 3 — Business owner
+
+Set-up and profile:
+
+- [ ] todo — `app/business-registration.tsx` → `/business-registration`
+- [ ] todo — `app/create-business-profile.tsx` → `/create-business-profile`
+- [ ] todo — `app/business-complete-profile.tsx` → `/business-complete-profile`
+- [ ] todo — `app/edit-business.tsx` → `/edit-business`
+- [ ] todo — `app/claim-business/[id].tsx` → `/claim-business/[id]`
+- [ ] todo — `app/touchpoints-verification.tsx` → `/verification`
+
+Dashboard and insights:
+
+- [ ] todo — `app/bizcom-dashboard.tsx` → `/business/dashboard` &nbsp; Stats grid, recent activity, redemptions
+- [ ] todo — `app/bizcom/[id].tsx` → `/bizcom/[id]`
+- [ ] todo — `app/business-analytics.tsx` → `/business/analytics`
+
+Content (offers, events, posts):
+
+- [ ] todo — `app/(tabs)/content.tsx` → `/business/content`
+- [ ] todo — `app/manage-content.tsx` → `/business/manage-content`
+- [ ] todo — `app/create-offer.tsx` → `/offers/new`
+- [ ] todo — `app/edit-offer/[id].tsx` → `/offers/[id]/edit`
+- [ ] todo — `app/create-event.tsx` → `/events/new`
+- [ ] todo — `app/edit-event/[id].tsx` → `/events/[id]/edit`
+- [ ] todo — `app/create-post.tsx` → `/posts/new`
+- [ ] todo — `app/new-post.tsx` → `/posts/new-post`
+- [ ] todo — `app/edit-post/[id].tsx` → `/posts/[id]/edit`
+- [ ] todo — `app/edit-content-post/[id].tsx` → `/content-posts/[id]/edit`
+
+Rewards and customers:
+
+- [ ] todo — `app/reward-configuration.tsx` → `/business/rewards/configuration`
+- [ ] todo — `app/reward-settings.tsx` → `/business/rewards/settings`
+- [ ] todo — `app/simple-reward-setup.tsx` → `/business/rewards/setup`
+- [ ] todo — `app/business-rewards/[id].tsx` → `/business-rewards/[id]`
+- [ ] todo — `app/invite-customers.tsx` → `/invite-customers`
+- [ ] todo — `app/business-invite-email.tsx` → `/business-invite/email`
+- [ ] todo — `app/business-invite-sms.tsx` → `/business-invite/sms` &nbsp; web version = **email invite**
+- [ ] todo — `app/business-invite-whatsapp.tsx` → `/business-invite/whatsapp` &nbsp; web version = **email invite**
+- [ ] todo — `app/business-qr/[id].tsx` → `/business-qr/[id]`
+- [ ] todo — `app/business-members.tsx` → `/business/members`
+- [ ] todo — `app/business-admin-transfer.tsx` → `/business/admin-transfer`
+- [ ] todo — `app/business-inbox.tsx` → `/business/inbox`
+
+Billing:
+
+- [ ] todo — `app/subscription-plans.tsx` → `/billing/plans`
+- [ ] todo — `app/billing-settings.tsx` → `/billing`
+- [ ] todo — `app/business-start-trial.tsx` → `/billing/start-trial`
+- [ ] todo — `app/checkout-success.tsx` → `/checkout/success`
+- [ ] todo — `app/checkout-cancel.tsx` → `/checkout/cancel`
+
+## Phase 4 — Messaging
+
+- [ ] todo — `app/(tabs)/messages/index.tsx` → `/messages`
+- [ ] todo — `app/chat/[id].tsx` → `/chat/[id]` &nbsp; real-time (socket.io) — new package likely · **Needs human #3**
+- [ ] todo — `app/chat-thread/[id].tsx` → `/chat-thread/[id]`
+- [ ] todo — `app/chat-detail/[id].tsx` → `/chat-detail/[id]`
+- [ ] todo — `app/referral-chat/[id].tsx` → `/referral-chat/[id]`
+
+## Phase 5 — Admin & AI tools
+
+- [ ] todo — `app/admin-login.tsx` → `/admin/login`
+- [ ] todo — `app/admin-dashboard.tsx` → `/admin`
+- [ ] todo — `app/ai-studio.tsx` → `/ai-studio`
+- [ ] todo — `app/ai-studio-history.tsx` → `/ai-studio/history`
+
+## Not ported (handled by Next.js itself)
+
+- `app/_layout.tsx`, `app/(auth)/_layout.tsx`, `app/(tabs)/_layout.tsx` (the shell is built as part of
+  the Phase 2 layout item), `app/(tabs)/feed/_layout.tsx`, `marketplace/_layout.tsx`,
+  `messages/_layout.tsx`, `profile/_layout.tsx`, `rewards/_layout.tsx`
+- `app/+native-intent.tsx` — mobile deep-link handling, not needed on web
+
+---
+
+## Needs human (agent adds lines here; you resolve them)
+
+1. **Domain conflict — RECOMMENDED, awaiting your yes:** put the website on
+   `www.touchpoint-app.com`. The backend keeps `touchpoint-app.com` and keeps serving `/b/:id`,
+   `/s/:code` and `/.well-known/assetlinks.json`, so the web does NOT rebuild `/b/` or `/s/`.
+   Until you confirm, the `/b/[id]` item stays `blocked`.
+2. **Native-only features — DECIDED:** on the web, anything that reads phone contacts or opens
+   SMS / WhatsApp becomes an **email invite** (type an email address, the backend sends the
+   invitation; reuse the flows behind `business-invite-email` and `share-email`).
+   Still open: `scan-coupon` (camera) — suggested web version is typing the coupon code.
+3. **Chat real-time:** the backend runs a socket.io server, so the web needs `socket.io-client`
+   (one new package). Awaiting your approval before the chat screens.
+4. **Deployment — DECIDED:** done manually by you. The agent never deploys. (Remember
+   `WEB_ORIGINS` on the production backend must include the website's origin.)
+5. **Home page "Log In" link:** like the app, `/` only offers Log In on the last intro slide (the old
+   temporary landing page had a Sign in button in the header). Decide whether the web header should
+   have one.
+6. **Home page wording:** the intro slides use fixed text copied from the app, including point values
+   (+50, +100, ...), referral tier names and sample business names (not from the API, not checked
+   against real reward settings). The "Profile → Help → Getting Started" note also points to a page
+   the web does not have yet. Confirm or give new wording.
+7. **Google and OTP sign-in — DECIDED:** neither on the web (both removed from `/sign-in`; leave them
+   off the sign-up screens too). The `otp-request` / `otp-verify` items are `skip`.
+8. **Sign-in does not apply pending invite / referral / QR / share links on the web:** the app's
+   `useSignIn` does this after login. The web has no way to capture those links yet (see #1) and
+   always goes to `/dashboard`.
+9. **Sign-up has no "detect my location" button on the web:** the app's map-pin button turns the
+   phone's position into a city name. In a browser that needs a geocoding service, and the backend
+   has none. People type their city. Decide whether to add one.
+10. **Sign-up does not apply pending invite / referral / QR / share links on the web** (same cause
+    as #8): only a referral code typed into the form is sent. There is no welcome-points step.
+11. **Mobile bug found while porting (not fixed):** `hooks/useSignUp.ts` does not require a number
+    in the password, but the backend does, so the app lets such a password through and then shows the
+    server's error. The web form requires the number.
+12. **Business sign-up can be left half-done:** it is two calls (create account, then add business).
+    If the second fails, the web keeps the visitor on the page and a retry sends only the second.
+    If they leave or reload instead, they have a personal account only, the page sends them to
+    `/dashboard`, and the web cannot add the business until `/create-business-profile` is ported.
+    The page's "finish the rest from your dashboard" wording also points at a placeholder dashboard.
+13. **Mobile bugs found while porting business sign-up (from reading the code; not fixed):**
+    `hooks/useBusinessSignUp.ts` does not require a number in the password and accepts a 1-letter
+    business name, both of which the backend rejects; and it never sets the auth redirect hold, so
+    `app/(auth)/_layout.tsx` looks likely to jump to the feed as soon as the account is created,
+    hiding the success message or a business-step error. The web form follows the backend rules.
