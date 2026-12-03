@@ -5,6 +5,11 @@ export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().repla
 
 export const isApiConfigured = API_BASE_URL.length > 0;
 
+// Where API calls are sent from the browser. Normally the backend itself; with
+// NEXT_PUBLIC_API_PROXY=1 it is this website's own /backend path, which next.config.ts forwards to
+// the backend (keeps the sign-in cookie first-party when the backend is on another site).
+const REQUEST_BASE_URL = process.env.NEXT_PUBLIC_API_PROXY === "1" ? "/backend" : API_BASE_URL;
+
 // ── Access token: kept in memory only ────────────────────────────────────────
 // The refresh token is never visible to JavaScript on the web — the backend keeps it in an
 // httpOnly cookie. Reloading the page therefore drops this variable and AuthContext gets a new
@@ -35,7 +40,7 @@ type RequestOptions = {
 
 // ── Axios instance ───────────────────────────────────────────────────────────
 const axiosInstance = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: REQUEST_BASE_URL,
   headers: { "Content-Type": "application/json", Accept: "application/json", "X-Client": "web" },
   // Lets the browser send/receive the httpOnly refresh cookie on cross-origin calls.
   withCredentials: true,

@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// The page content only shows once the visitor is known to be signed in (checked in the browser),
+// so there is nothing for the instant-navigation check to look at.
+export const instant = false;
+
 // Takes one value from the address, trims it and keeps it short (the backend allows 100 characters).
 function readParam(value: string | string[] | undefined): string {
   const first = Array.isArray(value) ? value[0] : value;

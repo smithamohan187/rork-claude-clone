@@ -48,9 +48,9 @@ dropped). `b/[id]` and `s/[code]` currently exist on the backend domain — see 
 - [ ] ported — `app/business-profile/[id].tsx` → `/business-profile/[id]` &nbsp; Business profile (read-only + subscribe; see Needs human #19)
 - [ ] todo — `app/business/[id].tsx` → `/business/[id]`
 - [ ] todo — `app/b/[id].tsx` → `/b/[id]` &nbsp; QR "scan to subscribe" landing · **blocked on Needs human #1**
-- [ ] todo — `app/view-offer.tsx` → `/offers/[id]`
-- [ ] todo — `app/view-event.tsx` → `/events/[id]`
-- [ ] todo — `app/view-post.tsx` → `/posts/[id]`
+- [ ] ported — `app/view-offer.tsx` → `/offers/[id]` &nbsp; Offer page (signed-in only; see Needs human #20)
+- [ ] ported — `app/view-event.tsx` → `/events/[id]` &nbsp; Event page (signed-in only; see Needs human #21)
+- [ ] ported — `app/view-post.tsx` → `/posts/[id]` &nbsp; Post page (signed-in only; see Needs human #22)
 - [ ] todo — `app/offers.tsx` → `/offers`
 - [ ] todo — `app/promotion/[id].tsx` → `/promotion/[id]`
 - [ ] todo — `app/product/[id].tsx` → `/product/[id]`
@@ -251,8 +251,40 @@ Billing:
     the bookmark heart (hidden for owners, instant with undo on error), the `?subscribe=1` "Subscribe to X" banner (closable) and the `?welcomePoints=N` "You're now a member" message
     (the sign-in `?next=` return keeps both), Ways to earn and the rewards catalog. **Still not ported - decide / do later:** inline edit mode and the owner tools (edit
     photos, QR code, Invite Customers, Members tab, enable/disable offers; owners just see a note pointing to the app); Message button (waits for chat, #3);
-    share and the referral card; likes and comments on offers/events/posts; opening an offer, event or post in its own page (those screens are not ported yet);
+    share and the referral card; likes and comments on the business profile's own cards (the cards only open the page: **offer cards link to `/offers/[id]`, event cards link to `/events/[id]`**; **post cards link to `/posts/[id]`**);
     nothing on the web yet sends visitors here with `?subscribe=1` or `?welcomePoints=N` (the QR landing `b/[id]`, #1, and the invite / share link handling, #8, are not built; the page only reads the params);
     a map for the address (needs a map decision, see `/map`). The review list shows the latest 20 (the app shows 5 written ones; no paging, same as the app's "Planned next").
     The page has a `export const instant = false` because its content only appears after the browser knows the visitor is
     signed in. Also seen (not mine): the dev server logs an "instant navigation" error for `/businesses` for the same reason; fix it the same way if wanted.
+20. **Offer page `/offers/[id]` (2026-12-02).** Ported: picture, type badge, % off, title, Hot badge, business strip with "View Business", price and
+    discounted price, promo code, valid dates, countdown, "Expiring soon!", "This offer has ended" (disabled or past its end date), description, tags,
+    terms, Save / Saved, Subscribe Now (or "You are subscribed"; hidden for the owner, who sees a note), and **likes** (heart, count, list of who liked) and
+    **comments** (list, add, reply, like a comment, delete your own, load more comments and replies; the business owner can also delete any comment,
+    as the backend allows). The mobile `view-offer.tsx` itself only has Save and Subscribe; the likes and comments follow `engagement.md` (the shared pieces in
+    `components/detail/` and the `useLike`, `useSaveToggle`, `useComments` hooks are reused by `/events/[id]` and meant for `/posts/[id]`).
+    **Not ported / decide:** share buttons (the app screen has none; the share link domain is still #1); the "Shared with you by" banner (needs the
+    share-link handling of #8); the app's fallback stock photo when an offer has no picture (the web shows a green block instead, so no outside image is
+    hard-coded); owner tools (enable/disable/edit are `/offers/[id]/edit`, Phase 3). **Backend notes (not changed):** (a) `GET /offers/:id` answers
+    500 with the raw database text "invalid input syntax for type uuid" for an id that is not a UUID (the page hides that text and says "Offer not
+    available"); it should be a 404. (b) Like the app, a disabled offer can still be opened by its link and shows "This offer has ended". (c) My local
+    database does not have the columns of `backend/migrations/019_offers_extra_fields.sql` (offer_type, tags, is_hot, promo_code), so the type badge, Hot
+    badge, tags and promo code were not seen in the browser (the code handles them being empty; they follow the app's fields). (d) The "Subscribe Now"
+    button was not clicked in the browser because the test account is already subscribed to the test businesses and re-subscribing would change its points.
+21. **Event page `/events/[id]` (2026-12-02).** Ported: picture (green block with a calendar when there is none), status pill (Upcoming / Past / Cancelled),
+    title, Hot badge, Free / price badge (numbers get a pound sign, like the app), tags, business strip with "View Business", date, start - end time,
+    location as plain text, "This event has been cancelled" / "This event has ended" notes, description, Subscribe Now (or "You are subscribed"; hidden for the
+    owner, who sees a note), **Share Event** (the browser's share sheet, or copies the same sentence the app shares; no link in it, so the share domain #1 is not
+    needed), and **likes**, **comments** and **Save** (shared pieces from the offer page; the owner can delete any comment). Like the app, there is no locked
+    state on a single event (anyone signed in who has the link sees it); only the business's Events tab is subscribers-only. The app has no RSVP / attend /
+    register button, so none was built. **Not ported / decide:** a map for the address (needs the map decision, see `/map`); add to calendar; the app's
+    success strip says "You earned 50 welcome points" as fixed text, which the web leaves out (the amount is not read from the API); owner tools
+    (edit / cancel are `/events/[id]/edit`, Phase 3). The shared `DetailHero` got an optional `icon` prop (default unchanged). **Backend notes (not changed):**
+    (a) an id that is not a UUID gives the raw database text from `GET /events/:id` (hidden by the page, shown as "Event not available"). (b) My local database
+    has no `is_free`, `price`, `tags` or `is_hot` columns on `events` (the migration for them is not applied locally), so the Free / price badge, Hot badge and tags were
+    not seen in the browser; the code handles them being empty. (c) "Subscribe Now" was not clicked (the test account would change its points).
+22. **Post page `/posts/[id]` (2026-12-02).** Ported: picture, or video (uploaded file plays in the page, YouTube / Vimeo links are embedded, any other link is a "Watch video" card opening a new tab; a green block with an icon when there is no media), title, text, business strip with "View Business", posted date, Active / Inactive pill, **likes** (heart, count, who liked), **comments** (shared with offers / events) and **Save / Saved**. Like the app there is no locked state on a single post: any signed-in visitor with the link sees an active post; a disabled or deleted post answers 404 and the page says "Post not available" (only the owner can open a disabled one). The business profile's Posts tab cards now open this page. Shared `DetailHero` got an optional `icon="post"` value (default unchanged). **Not ported / decide:** share (the app screen has none; link domain is #1); owner tools (edit / disable / delete are Phase 3); the post type (promotion / announcement / general) is not shown, as in the app. **Backend notes (not changed):** (a) `GET /posts/:id` answers 500 with raw database text for an id that is not a UUID (page hides it, shows "Post not available"); should be a 404. (b) My local `posts` table lacks `video_url`, `video_type` and `post_type` (migrations 017 and 020 not applied locally), so video posts were not seen in the browser; the code handles them being empty.
+23. **Expired offers / past events hidden from customers (2026-12-03):** the business profile's Offers tab shows only
+    active offers and the Events tab only upcoming events; the Active/Expired/All and Upcoming/Past/All filter chips
+    were removed (and `FilterChips`). Expired or past items stay reachable by direct link (the pages show "This offer
+    has ended" / "This event has ended"). Owners will see past offers/events in the owner screens once those are
+    built (Phase 3). The mobile app still has the filter chips; change it too if you want both to match.

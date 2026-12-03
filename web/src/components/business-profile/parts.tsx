@@ -73,54 +73,15 @@ export function EmptyBox({ title, hint, icon }: { title: string; hint?: string; 
   );
 }
 
-// Shown in place of offers / events / posts for people who have not subscribed yet.
-export function LockedBox({ what, onSubscribe, busy }: { what: string; onSubscribe: () => void; busy: boolean }) {
+// Shown in place of offers / events / posts for people who have not subscribed yet. It has no button
+// of its own: the page's one Subscribe button is the one beside the stats.
+export function LockedBox({ what }: { what: string }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-[20px] bg-light-green px-6 py-12 text-center">
       <Lock size={36} strokeWidth={1.5} className="text-brand-dark" aria-hidden />
       <p className="text-[18px] font-bold text-foreground">{what} locked</p>
       <p className="text-[14px] text-muted-foreground">Subscribe to this business to see its {what.toLowerCase()}.</p>
-      <button
-        type="button"
-        onClick={onSubscribe}
-        disabled={busy}
-        className="mt-1 min-h-11 cursor-pointer rounded-full bg-brand-dark px-6 font-semibold text-white outline-none transition hover:bg-brand-dark/90 focus-visible:ring-4 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        Subscribe
-      </button>
     </div>
   );
 }
 
-// Round filter chip used above the offers and events lists.
-export function FilterChips<T extends string>({
-  options,
-  value,
-  onChange,
-  label,
-}: {
-  options: { key: T; label: string; count: number }[];
-  value: T;
-  onChange: (key: T) => void;
-  label: string;
-}) {
-  return (
-    <div role="group" aria-label={label} className="mb-4 flex flex-wrap gap-2">
-      {options.map((o) => (
-        <button
-          key={o.key}
-          type="button"
-          aria-pressed={value === o.key}
-          onClick={() => onChange(o.key)}
-          className={`min-h-11 cursor-pointer rounded-full border px-4 text-[14px] font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-primary/40 ${
-            value === o.key
-              ? "border-brand-dark bg-brand-dark text-white"
-              : "border-brand-dark/40 bg-white text-brand-dark hover:bg-light-green"
-          }`}
-        >
-          {o.label} ({o.count})
-        </button>
-      ))}
-    </div>
-  );
-}

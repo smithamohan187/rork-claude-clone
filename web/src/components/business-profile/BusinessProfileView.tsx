@@ -239,11 +239,7 @@ export function BusinessProfileView({ id }: { id: string }) {
               {tab === "about" ? (
                 <AboutTab business={business} address={profile.address} hours={profile.hours} />
               ) : !unlocked ? (
-                <LockedBox
-                  what={tab === "offers" ? "Offers" : tab === "events" ? "Events" : "Posts"}
-                  onSubscribe={sub.subscribe}
-                  busy={sub.isToggling || sub.statusLoading}
-                />
+                <LockedBox what={tab === "offers" ? "Offers" : tab === "events" ? "Events" : "Posts"} />
               ) : tab === "offers" ? (
                 <OffersTab section={content.offers} />
               ) : tab === "events" ? (
@@ -269,8 +265,6 @@ export function BusinessProfileView({ id }: { id: string }) {
               isOwner={isOwner}
               isSubscribed={sub.isSubscribed}
               subscriptionLoading={sub.statusLoading}
-              onSubscribe={sub.subscribe}
-              subscribing={sub.isToggling}
             />
           </ReviewsSection>
         </div>

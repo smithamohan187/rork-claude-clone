@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Calendar, Clock, Globe, Mail, MapPin, Phone, Tag } from "lucide-react";
 import type { BusinessEvent, BusinessPost, Offer } from "@/lib/api/services/businessContent.service";
 import type { BusinessProfile, BreakdownItem, ReviewItem } from "@/lib/api/services/businessProfile.service";
 import { formatDate, formatDiscount, formatTime, initials, relativeDate } from "./format";
-import { EmptyBox, FilterChips, Panel, SectionError, SectionLoading, Stars } from "./parts";
+import { EmptyBox, Panel, SectionError, SectionLoading, Stars } from "./parts";
 
 type Section<T> = { items: T[]; loading: boolean; error: string | null; retry: () => void };
 
@@ -38,129 +39,104 @@ function StatusPill({ status }: { status: string }) {
 }
 
 // ── Offers ───────────────────────────────────────────────────────────────────
-type OfferFilter = "active" | "expired" | "all";
-
-// The offers of the business as a grid of cards, with Active / Expired / All filters.
+// The business's current offers as a grid of cards. Customers only see offers they can still use:
+// expired ones are left out here (they stay reachable by link, where the offer page shows
+// "This offer has ended"), and disabled ones are owner business, so they never show.
 export function OffersTab({ section }: { section: Section<Offer> }) {
-  const [filter, setFilter] = useState<OfferFilter>("active");
-  // Disabled offers are owner business, so they never show here.
-  const items = section.items.filter((o) => o.effective_status !== "disabled");
-  const count = (f: OfferFilter) => (f === "all" ? items.length : items.filter((o) => o.effective_status === f).length);
-  const shown = filter === "all" ? items : items.filter((o) => o.effective_status === filter);
+  const shown = section.items.filter((o) => o.effective_status === "active");
 
   if (section.loading) return <SectionLoading label="Loading offers..." />;
   if (section.error) return <SectionError message={section.error} onRetry={section.retry} />;
-  if (items.length === 0) return <EmptyBox title="No offers yet" hint="This business has not posted any offers." icon={<Tag className="text-brand-dark" aria-hidden />} />;
+  if (shown.length === 0) return <EmptyBox title="No active offers" hint="This business has no offers running right now." icon={<Tag className="text-brand-dark" aria-hidden />} />;
 
   return (
     <div>
-      <FilterChips
-        label="Filter offers"
-        value={filter}
-        onChange={setFilter}
-        options={[
-          { key: "active", label: "Active", count: count("active") },
-          { key: "expired", label: "Expired", count: count("expired") },
-          { key: "all", label: "All", count: count("all") },
-        ]}
-      />
-      {shown.length === 0 ? (
-        <EmptyBox title={filter === "active" ? "No active offers" : "No expired offers"} />
-      ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {shown.map((offer) => (
-            <li
-              key={offer.id}
-              className={`flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] ring-1 ring-hairline ${offer.effective_status === "active" ? "" : "opacity-70"}`}
-            >
-              <CardImage src={offer.image_url} alt={offer.title} />
-              <div className="flex flex-1 flex-col gap-2 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-lg bg-brand-dark px-2.5 py-1 text-[13px] font-bold text-white">{formatDiscount(offer)}</span>
-                  <StatusPill status={offer.effective_status} />
-                </div>
-                <h3 className="text-[16px] font-bold break-words text-foreground">{offer.title}</h3>
-                {offer.description ? <p className="line-clamp-3 text-[14px] break-words text-muted-foreground">{offer.description}</p> : null}
-                {offer.expires_at ? (
-                  <p className="mt-auto flex items-center gap-1.5 pt-1 text-[13px] text-placeholder">
-                    <Clock size={13} aria-hidden />
-                    {offer.effective_status === "expired" ? "Expired" : "Expires"} {formatDate(offer.expires_at)}
-                  </p>
-                ) : null}
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {shown.map((offer) => (
+          <li
+            key={offer.id}
+            className={`relative flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] ring-1 ring-hairline transition hover:shadow-[0_6px_18px_rgba(0,0,0,0.16)] focus-within:ring-2 focus-within:ring-primary ${offer.effective_status === "active" ? "" : "opacity-70"}`}
+          >
+            <CardImage src={offer.image_url} alt={offer.title} />
+            <div className="flex flex-1 flex-col gap-2 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-lg bg-brand-dark px-2.5 py-1 text-[13px] font-bold text-white">{formatDiscount(offer)}</span>
+                <StatusPill status={offer.effective_status} />
               </div>
-            </li>
-          ))}
-        </ul>
-      )}
+              <h3 className="text-[16px] font-bold break-words text-foreground">
+                {/* The whole card is clickable: the link stretches over it. */}
+                <Link href={`/offers/${offer.id}`} className="cursor-pointer outline-none after:absolute after:inset-0">
+                  {offer.title}
+                </Link>
+              </h3>
+              {offer.description ? <p className="line-clamp-3 text-[14px] break-words text-muted-foreground">{offer.description}</p> : null}
+              {offer.expires_at ? (
+                <p className="mt-auto flex items-center gap-1.5 pt-1 text-[13px] text-placeholder">
+                  <Clock size={13} aria-hidden />
+                  {offer.effective_status === "expired" ? "Expired" : "Expires"} {formatDate(offer.expires_at)}
+                </p>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
 // ── Events ───────────────────────────────────────────────────────────────────
-type EventFilter = "upcoming" | "past" | "all";
-
-// The events of the business, with Upcoming / Past / All filters.
+// The business's upcoming events as a grid of cards. Customers only see events still to come: past
+// and cancelled ones are left out here (they stay reachable by link, where the event page says
+// "This event has ended" or "cancelled").
 export function EventsTab({ section }: { section: Section<BusinessEvent> }) {
-  const [filter, setFilter] = useState<EventFilter>("upcoming");
-  const items = section.items;
-  const count = (f: EventFilter) => (f === "all" ? items.length : items.filter((e) => e.effective_status === f).length);
-  const shown = filter === "all" ? items : items.filter((e) => e.effective_status === filter);
+  const shown = section.items.filter((e) => e.effective_status === "upcoming");
 
   if (section.loading) return <SectionLoading label="Loading events..." />;
   if (section.error) return <SectionError message={section.error} onRetry={section.retry} />;
-  if (items.length === 0) return <EmptyBox title="No events yet" hint="This business has not posted any events." icon={<Calendar className="text-brand-dark" aria-hidden />} />;
+  if (shown.length === 0) return <EmptyBox title="No upcoming events" hint="This business has no events coming up." icon={<Calendar className="text-brand-dark" aria-hidden />} />;
 
   return (
     <div>
-      <FilterChips
-        label="Filter events"
-        value={filter}
-        onChange={setFilter}
-        options={[
-          { key: "upcoming", label: "Upcoming", count: count("upcoming") },
-          { key: "past", label: "Past", count: count("past") },
-          { key: "all", label: "All", count: count("all") },
-        ]}
-      />
-      {shown.length === 0 ? (
-        <EmptyBox title={filter === "upcoming" ? "No upcoming events" : "No past events"} />
-      ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {shown.map((event) => (
-            <li
-              key={event.id}
-              className={`flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] ring-1 ring-hairline ${event.effective_status === "upcoming" ? "" : "opacity-70"}`}
-            >
-              <CardImage src={event.image_url} alt={event.title} />
-              <div className="flex flex-1 flex-col gap-2 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 rounded-lg bg-light-green px-2.5 py-1 text-[13px] font-bold text-brand-dark">
-                    <Calendar size={13} aria-hidden />
-                    {formatDate(event.starts_at)}
-                  </span>
-                  <StatusPill status={event.effective_status} />
-                </div>
-                <h3 className="text-[16px] font-bold break-words text-foreground">{event.title}</h3>
-                <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
-                  <Clock size={13} aria-hidden className="shrink-0" />
-                  {formatTime(event.starts_at)}
-                  {event.ends_at ? ` - ${formatTime(event.ends_at)}` : ""}
-                </p>
-                {event.location ? (
-                  <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
-                    <MapPin size={13} aria-hidden className="shrink-0" />
-                    <span className="break-words">{event.location}</span>
-                  </p>
-                ) : null}
-                {event.description ? <p className="line-clamp-3 text-[14px] break-words text-muted-foreground">{event.description}</p> : null}
-                <p className="mt-auto flex items-center gap-1.5 pt-1 text-[13px] font-semibold text-brand-dark">
-                  {event.is_free ? "Free" : event.price ? `Price: ${event.price}` : "Paid event"}
-                </p>
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {shown.map((event) => (
+          <li
+            key={event.id}
+            className={`relative flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] ring-1 ring-hairline transition hover:shadow-[0_6px_18px_rgba(0,0,0,0.16)] focus-within:ring-2 focus-within:ring-primary ${event.effective_status === "upcoming" ? "" : "opacity-70"}`}
+          >
+            <CardImage src={event.image_url} alt={event.title} />
+            <div className="flex flex-1 flex-col gap-2 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 rounded-lg bg-light-green px-2.5 py-1 text-[13px] font-bold text-brand-dark">
+                  <Calendar size={13} aria-hidden />
+                  {formatDate(event.starts_at)}
+                </span>
+                <StatusPill status={event.effective_status} />
               </div>
-            </li>
-          ))}
-        </ul>
-      )}
+              <h3 className="text-[16px] font-bold break-words text-foreground">
+                {/* The whole card is clickable: the link stretches over it. */}
+                <Link href={`/events/${event.id}`} className="cursor-pointer outline-none after:absolute after:inset-0">
+                  {event.title}
+                </Link>
+              </h3>
+              <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                <Clock size={13} aria-hidden className="shrink-0" />
+                {formatTime(event.starts_at)}
+                {event.ends_at ? ` - ${formatTime(event.ends_at)}` : ""}
+              </p>
+              {event.location ? (
+                <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                  <MapPin size={13} aria-hidden className="shrink-0" />
+                  <span className="break-words">{event.location}</span>
+                </p>
+              ) : null}
+              {event.description ? <p className="line-clamp-3 text-[14px] break-words text-muted-foreground">{event.description}</p> : null}
+              <p className="mt-auto flex items-center gap-1.5 pt-1 text-[13px] font-semibold text-brand-dark">
+                {event.is_free ? "Free" : event.price ? `Price: ${event.price}` : "Paid event"}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -174,10 +150,15 @@ export function PostsTab({ section }: { section: Section<BusinessPost> }) {
   return (
     <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {section.items.map((post) => (
-        <li key={post.id} className="flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] ring-1 ring-hairline">
+        <li key={post.id} className="relative flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] ring-1 ring-hairline transition hover:shadow-[0_6px_18px_rgba(0,0,0,0.16)] focus-within:ring-2 focus-within:ring-primary">
           <CardImage src={post.image_url} alt={post.title} />
           <div className="flex flex-col gap-2 p-4">
-            <h3 className="text-[16px] font-bold break-words text-foreground">{post.title}</h3>
+            <h3 className="text-[16px] font-bold break-words text-foreground">
+              {/* The whole card is clickable: the link stretches over it. */}
+              <Link href={`/posts/${post.id}`} className="cursor-pointer outline-none after:absolute after:inset-0">
+                {post.title}
+              </Link>
+            </h3>
             <p className="line-clamp-5 text-[14px] break-words whitespace-pre-line text-muted-foreground">{post.content}</p>
             <p className="text-[13px] text-placeholder">{relativeDate(post.created_at)}</p>
           </div>

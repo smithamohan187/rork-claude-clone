@@ -54,16 +54,12 @@ export function RatingForm({
   isOwner,
   isSubscribed,
   subscriptionLoading,
-  onSubscribe,
-  subscribing,
 }: {
   businessId: string;
   businessName: string;
   isOwner: boolean;
   isSubscribed: boolean;
   subscriptionLoading: boolean;
-  onSubscribe: () => void;
-  subscribing: boolean;
 }) {
   const canRate = isSubscribed && !isOwner;
   const r = useBusinessRating(businessId, !isOwner);
@@ -91,20 +87,12 @@ export function RatingForm({
     );
   }
 
-  // Not subscribed: explain why rating is locked and offer the Subscribe button (like the app's sheet).
+  // Not subscribed: explain why rating is locked (the page's one Subscribe button is beside the stats).
   if (!canRate) {
     return (
       <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl bg-[#FEF3C7] px-4 py-3 text-[#854F0B]">
         <Info size={18} aria-hidden className="shrink-0" />
         <p className="min-w-0 flex-1 text-[14px] font-semibold break-words">Subscribe to {businessName} to leave a rating</p>
-        <button
-          type="button"
-          onClick={onSubscribe}
-          disabled={subscribing}
-          className="min-h-11 cursor-pointer rounded-full bg-[#854F0B] px-5 text-[14px] font-bold text-white outline-none transition hover:bg-[#6d4009] focus-visible:ring-4 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {subscribing ? "Subscribing..." : "Subscribe"}
-        </button>
       </div>
     );
   }
