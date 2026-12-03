@@ -1,0 +1,73 @@
+# EAS Build upload rules. Once this file exists EAS uses it INSTEAD of .gitignore, so it repeats the
+# .gitignore rules below. Two deliberate differences:
+#  - `eas.json` and `bun.lock` are left out: .gitignore lists them but they are tracked in git, and
+#    EAS needs both (bun.lock is how EAS picks Bun - see CLAUDE.md "Build & Deploy Notes").
+#  - `web/` (the Next.js website) is excluded: it is not part of the mobile app.
+web/
+
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+ios/
+android/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+.vercel
+
+.rork
+
+.env
+rork-eslint.config.js
+core
+node_modules
+.expo
+.claude
+.vs
+uploads
+.claudeignore
+.gitignore
+
+backend/.env
+backend/cloud-sql-proxy.exe
+touchpoints_backup.sql
+backend/migrations/
+.playwright-mcp/
+testing
+~$touchpoints_master_test_suite.xlsx
+backend/bms006_raw.json
+touchpoints_test_cases.csv
+touchpoints_test_cases.xlsx
+
+
+       
