@@ -69,7 +69,12 @@ async function listMyOffers(userId, filter) {
   return offersModel.getOffersByBusinessId(businessId, filter, null);
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function getOffer(offerId, profileId) {
+  // An id that is not even a UUID cannot match any offer; answer "not found" (404) instead of
+  // letting the database reject it with a 500.
+  if (!UUID_PATTERN.test(offerId)) throw new Error('Offer not found');
   const offer = await offersModel.getOfferById(offerId, profileId);
   if (!offer) throw new Error('Offer not found');
   return offer;
