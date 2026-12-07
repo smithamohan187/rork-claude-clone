@@ -2,7 +2,7 @@ import type { AppNotification, NotificationType } from "@/lib/api/services/notif
 
 // Where tapping a notification goes on the website. Same choices as the app's routeFor(), but only
 // pages that exist on the website today. null means "mark as read and stay here" (the page the app
-// would open is not on the website yet: coupons and chat).
+// would open is not on the website yet: chat).
 export function notificationHref(n: AppNotification): string | null {
   const data = n.data ?? {};
   const businessId = typeof data.business_id === "string" ? data.business_id : undefined;
@@ -15,8 +15,8 @@ export function notificationHref(n: AppNotification): string | null {
     case "new_event":
       return typeof data.event_id === "string" ? `/events/${data.event_id}` : toBusiness;
     case "reward_redeemed":
-      // The app opens the coupon; coupons are not on the website yet.
-      return typeof data.coupon_id === "string" ? null : toBusiness;
+      // The app opens the coupon.
+      return typeof data.coupon_id === "string" ? `/coupon/${data.coupon_id}` : toBusiness;
     case "new_message":
       // Chat is not on the website yet.
       return null;

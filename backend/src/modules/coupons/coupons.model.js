@@ -87,19 +87,28 @@ async function getCouponById(couponId) {
   return rows[0] ?? null;
 }
 
+// A customer's coupons with the business and reward details the coupon screens show (read-only).
+// Pass couponId to fetch one coupon; omit it to list every coupon of the profile, newest first.
+async function getCouponsForProfile(profileId, couponId = null) {
+  const { rows } = await query(
+    `SELECT c.id, c.business_id, c.reward_id, c.code, c.status, c.points_cost,
+            c.created_at, c.expires_at, c.used_at,
+            b.name AS business_name, b.logo_url AS business_logo_url,
+            r.name AS reward_name, r.description AS reward_description, r.type AS reward_type
+     FROM coupons c
+     JOIN businesses b ON b.id = c.business_id
+     LEFT JOIN rewards_catalog r ON r.id = c.reward_id
+     WHERE c.profile_id = $1 AND ($2::uuid IS NULL OR c.id = $2::uuid)
+     ORDER BY c.created_at DESC`,
+    [profileId, couponId]
+  );
+  return rows;
+}
+
 async function markCouponExpiredWithClient(client, couponId) {
   await client.query(
     `UPDATE coupons SET status = 'expired' WHERE id = $1`,
     [couponId]
-  );
-}
-
-async function insertRefundTransactionWithClient(client, { profileId, businessId, couponId, pointsCost }) {
-  await client.query(
-    `INSERT INTO points_transactions
-       (profile_id, business_id, type, points, reference_id, reference_type)
-     VALUES ($1, $2, 'redemption_refund', $3, $4, 'coupon')`,
-    [profileId, businessId, pointsCost, couponId]
   );
 }
 
@@ -119,7 +128,7 @@ module.exports = {
   createCouponWithClient,
   insertRedemptionTransactionWithClient,
   getCouponById,
+  getCouponsForProfile,
   markCouponExpiredWithClient,
-  insertRefundTransactionWithClient,
   markCouponUsed,
 };

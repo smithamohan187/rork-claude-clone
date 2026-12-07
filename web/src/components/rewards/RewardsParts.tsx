@@ -130,14 +130,19 @@ export function TierLadder({ tiers, currentTierName }: { tiers: GlobalTierInfo[]
   );
 }
 
-// One business and the points with it. "View rewards" opens the business page, where its rewards are listed.
-export function BusinessPointCard({ biz }: { biz: PointsBreakdownItem }) {
+// One business and the points with it. "Redeem" opens the pop-up with that business's rewards.
+export function BusinessPointCard({ biz, onRedeem }: { biz: PointsBreakdownItem; onRedeem: () => void }) {
   const progress = Math.min(biz.points / 1000, 1) * 100;
   return (
     <li className={`${CARD} flex items-center gap-3 p-4`}>
       <Avatar name={biz.businessName} url={biz.logoUrl} size={48} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <p className="truncate text-[15px] font-bold text-foreground">{biz.businessName}</p>
+        <Link
+          href={`/business-profile/${biz.businessId}`}
+          className="truncate rounded text-[15px] font-bold text-foreground outline-none hover:underline focus-visible:ring-4 focus-visible:ring-primary/40"
+        >
+          {biz.businessName}
+        </Link>
         <div className="flex items-center gap-2">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E8E6EF]">
             <div className="h-full rounded-full bg-brand-dark" style={{ width: `${progress}%` }} />
@@ -145,14 +150,15 @@ export function BusinessPointCard({ biz }: { biz: PointsBreakdownItem }) {
           <span className="min-w-[56px] text-right text-[13px] font-bold text-foreground">{biz.points.toLocaleString()} pts</span>
         </div>
       </div>
-      <Link
-        href={`/business-profile/${biz.businessId}`}
-        className="flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-brand-dark/40 px-3.5 text-[13px] font-semibold text-brand-dark outline-none transition hover:bg-light-green focus-visible:ring-4 focus-visible:ring-primary/40"
+      <button
+        type="button"
+        onClick={onRedeem}
+        aria-label={`Redeem rewards at ${biz.businessName}`}
+        className="flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand-dark px-4 text-[13px] font-semibold text-white outline-none transition hover:bg-brand-dark/90 focus-visible:ring-4 focus-visible:ring-primary/40"
       >
         <Gift size={14} aria-hidden />
-        <span className="hidden sm:inline">View rewards</span>
-        <span className="sm:hidden">View</span>
-      </Link>
+        Redeem
+      </button>
     </li>
   );
 }

@@ -30,7 +30,7 @@ function navItemsFor(isBusiness: boolean): NavItem[] {
       alsoActiveOn: ["/business-profile", "/offers", "/events", "/posts"],
     },
     // Customers only: a business account has Analytics on this tab in the app (not on the web yet).
-    ...(isBusiness ? [] : [{ href: "/rewards", label: "Rewards", icon: Gift }]),
+    ...(isBusiness ? [] : [{ href: "/rewards", label: "Rewards", icon: Gift, alsoActiveOn: ["/coupon"] }]),
   ];
 }
 

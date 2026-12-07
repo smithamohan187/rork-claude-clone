@@ -146,13 +146,8 @@ async function scanCoupon(userId, code) {
     const now = new Date();
     if (coupon.status === 'expired' || new Date(coupon.expires_at) <= now) {
       if (coupon.status !== 'expired') {
+        // Points are deducted when the reward is redeemed and are never refunded on expiry.
         await couponsModel.markCouponExpiredWithClient(client, coupon.id);
-        await couponsModel.insertRefundTransactionWithClient(client, {
-          profileId: coupon.profile_id,
-          businessId: coupon.business_id,
-          couponId: coupon.id,
-          pointsCost: coupon.points_cost,
-        });
       }
       await client.query('COMMIT');
       return {
@@ -210,13 +205,8 @@ async function checkAndExpireCoupon(userId, couponId) {
       return { expired: false, coupon };
     }
 
+    // Points are deducted when the reward is redeemed and are never refunded on expiry.
     await couponsModel.markCouponExpiredWithClient(client, couponId);
-    await couponsModel.insertRefundTransactionWithClient(client, {
-      profileId:   coupon.profile_id,
-      businessId:  coupon.business_id,
-      couponId,
-      pointsCost:  coupon.points_cost,
-    });
 
     await client.query('COMMIT');
     return { expired: true, coupon: { ...coupon, status: 'expired' } };
@@ -243,4 +233,47 @@ async function confirmCouponUsed(userId, couponId) {
   return { coupon: { ...coupon, status: 'used' } };
 }
 
-module.exports = { getRedeemableRewards, redeemReward, scanCoupon, checkAndExpireCoupon, confirmCouponUsed };
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Same field names as the redeem response and the app's stored coupon, so every client reads one shape.
+// Read-only: a still-"active" coupon past its expiry is reported as "expired" without writing anything
+// (the expire-check endpoint and the business scan are what update the row).
+function toCouponView(row) {
+  const expiresAt = new Date(row.expires_at).getTime();
+  const status = row.status === 'active' && expiresAt <= Date.now() ? 'expired' : row.status;
+  return {
+    id:                row.id,
+    businessId:        row.business_id,
+    businessName:      row.business_name,
+    businessLogoUrl:   row.business_logo_url ?? null,
+    rewardId:          row.reward_id,
+    rewardTitle:       row.reward_name ?? 'Reward',
+    rewardDescription: row.reward_description ?? '',
+    rewardType:        row.reward_type ?? 'voucher',
+    couponCode:        row.code,
+    pointsDeducted:    row.points_cost,
+    createdAt:         new Date(row.created_at).getTime(),
+    expiresAt,
+    status,
+    usedAt:            row.used_at ? new Date(row.used_at).getTime() : null,
+  };
+}
+
+async function getMyCoupons(userId) {
+  const profileId = await subscriptionModel.getActiveProfileId(userId);
+  if (!profileId) throw Object.assign(new Error('No active profile found'), { status: 400 });
+  const rows = await couponsModel.getCouponsForProfile(profileId);
+  return rows.map(toCouponView);
+}
+
+async function getMyCoupon(userId, couponId) {
+  if (!UUID_PATTERN.test(couponId)) throw Object.assign(new Error('Coupon not found'), { status: 404 });
+  const profileId = await subscriptionModel.getActiveProfileId(userId);
+  if (!profileId) throw Object.assign(new Error('No active profile found'), { status: 400 });
+  const rows = await couponsModel.getCouponsForProfile(profileId, couponId);
+  // Someone else's coupon looks exactly like a missing one.
+  if (!rows[0]) throw Object.assign(new Error('Coupon not found'), { status: 404 });
+  return toCouponView(rows[0]);
+}
+
+module.exports = { getRedeemableRewards, redeemReward, scanCoupon, checkAndExpireCoupon, confirmCouponUsed, getMyCoupons, getMyCoupon };

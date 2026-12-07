@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Building2, Info, Ticket, Zap } from "lucide-react";
+import { ArrowUpRight, Building2, Ticket, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRewards } from "@/hooks/useRewards";
+import { useCoupons } from "@/hooks/useCoupons";
+import { RedeemDialog, type RedeemTarget } from "@/components/coupons/RedeemDialog";
 import { EmptyBox, SectionError } from "@/components/business-profile/parts";
 import {
   ActivityRow,
@@ -18,12 +21,15 @@ import {
 // "My Rewards" (web version of app/(tabs)/rewards/index.tsx): total points and tier, the tier ladder,
 // points per business and recent activity. A business account has no rewards tab in the app (it shows
 // Analytics there), so it is sent to its dashboard.
-// Not on the web yet: redeeming a reward and the Coupons screens (separate pages still to be ported).
+// Each business card has a Redeem button (pop-up with that business's rewards); the Coupons button opens /rewards/coupons.
 export function RewardsView() {
   const router = useRouter();
   const { user, authLoading } = useAuth();
   const isBusiness = user?.profile_type === "business";
   const r = useRewards(Boolean(user) && !isBusiness);
+  const coupons = useCoupons(Boolean(user) && !isBusiness);
+  // The business whose rewards are being redeemed (null = pop-up closed).
+  const [redeemTarget, setRedeemTarget] = useState<RedeemTarget | null>(null);
 
   // Business accounts see their dashboard where the app shows rewards.
   useEffect(() => {
@@ -48,13 +54,21 @@ export function RewardsView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[26px] font-bold tracking-[-0.5px] text-foreground md:text-[30px]">My Rewards</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className="flex min-h-11 items-center gap-1.5 rounded-full border border-hairline bg-input-fill px-4 text-[14px] font-semibold text-muted-foreground"
-            title="Coupons will come to the website soon. Use the TouchPoints app for now."
+          <Link
+            href="/rewards/coupons"
+            className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-brand-dark/40 px-4 text-[14px] font-semibold text-brand-dark outline-none transition hover:bg-light-green focus-visible:ring-4 focus-visible:ring-primary/40"
           >
             <Ticket size={16} aria-hidden />
-            Coupons: coming soon
-          </span>
+            Coupons
+            {coupons.activeCount > 0 ? (
+              <span
+                aria-label={`${coupons.activeCount} active`}
+                className="flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-5 text-white"
+              >
+                {coupons.activeCount}
+              </span>
+            ) : null}
+          </Link>
           <span className="flex min-h-11 items-center gap-1.5 rounded-full bg-light-green px-4 text-[14px] font-bold text-brand-dark">
             <Zap size={14} aria-hidden />
             {total.toLocaleString()} pts
@@ -112,18 +126,14 @@ export function RewardsView() {
               ) : (
                 <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-1">
                   {breakdown.map((biz) => (
-                    <BusinessPointCard key={biz.businessId} biz={biz} />
+                    <BusinessPointCard
+                      key={biz.businessId}
+                      biz={biz}
+                      onRedeem={() => setRedeemTarget({ businessId: biz.businessId, businessName: biz.businessName, points: biz.points })}
+                    />
                   ))}
                 </ul>
               )}
-
-              <div className="flex items-start gap-3 rounded-[20px] bg-light-green p-4 text-[14px] text-foreground">
-                <Info size={18} className="mt-0.5 shrink-0 text-brand-dark" aria-hidden />
-                <p>
-                  Redeeming rewards and your coupons will be available on the website soon. For now, redeem in the
-                  TouchPoints app. Open a business to see the rewards it offers.
-                </p>
-              </div>
             </section>
 
             {/* Recent activity. */}
@@ -149,6 +159,8 @@ export function RewardsView() {
           </div>
         </>
       )}
+
+      <RedeemDialog target={redeemTarget} onClose={() => setRedeemTarget(null)} />
     </main>
   );
 }
