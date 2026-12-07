@@ -1,23 +1,10 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { RequireAuth } from "@/components/RequireAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
   title: "Post",
-  // Signed-in page: nothing here for search engines.
-  robots: { index: false, follow: false },
 };
 
-// Frame for an post page: signed-in visitors only (as in the app), with the small site header.
-// The Suspense is needed because the page address is only known at request time (RequireAuth reads it).
+// Only sets the page title. Sign-in check and the navigation bar come from app/(app)/layout.tsx.
 export default function PostLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <Suspense fallback={null}>
-      <RequireAuth>
-        <SiteHeader />
-        {children}
-      </RequireAuth>
-    </Suspense>
-  );
+  return children;
 }

@@ -47,7 +47,7 @@ dropped). `b/[id]` and `s/[code]` currently exist on the backend domain — see 
 - [ ] todo — `app/(tabs)/marketplace/index.tsx` → `/marketplace`
 - [ ] ported — `app/business-profile/[id].tsx` → `/business-profile/[id]` &nbsp; Business profile (read-only + subscribe; see Needs human #19)
 - [ ] todo — `app/business/[id].tsx` → `/business/[id]`
-- [ ] todo — `app/b/[id].tsx` → `/b/[id]` &nbsp; QR "scan to subscribe" landing · **blocked on Needs human #1**
+- [ ] skip — `app/b/[id].tsx` → `/b/[id]` &nbsp; QR "scan to subscribe" landing is served by the backend at `touchpoint-app.com/b/:id` (decided, Needs human #1)
 - [ ] ported — `app/view-offer.tsx` → `/offers/[id]` &nbsp; Offer page (signed-in only; see Needs human #20)
 - [ ] ported — `app/view-event.tsx` → `/events/[id]` &nbsp; Event page (signed-in only; see Needs human #21)
 - [ ] ported — `app/view-post.tsx` → `/posts/[id]` &nbsp; Post page (signed-in only; see Needs human #22)
@@ -63,7 +63,7 @@ dropped). `b/[id]` and `s/[code]` currently exist on the backend domain — see 
 
 Navigation shell first (sidebar/top bar replacing the mobile bottom tabs):
 
-- [ ] todo — `app/(tabs)/_layout.tsx` → `(app)/layout.tsx` &nbsp; App shell + navigation
+- [ ] ported — `app/(tabs)/_layout.tsx` → `(app)/layout.tsx` &nbsp; App shell + navigation (see Needs human #24)
 - [ ] todo — `app/(tabs)/feed/index.tsx` → `/feed` &nbsp; Home feed
 - [ ] todo — `app/(tabs)/feed/community.tsx` → `/feed/community`
 - [ ] todo — `app/(tabs)/feed/personalised.tsx` → `/feed/personalised`
@@ -179,10 +179,10 @@ Billing:
 
 ## Needs human (agent adds lines here; you resolve them)
 
-1. **Domain conflict — RECOMMENDED, awaiting your yes:** put the website on
+1. **Domain conflict — DECIDED (2026-12-04):** put the website on
    `www.touchpoint-app.com`. The backend keeps `touchpoint-app.com` and keeps serving `/b/:id`,
    `/s/:code` and `/.well-known/assetlinks.json`, so the web does NOT rebuild `/b/` or `/s/`.
-   Until you confirm, the `/b/[id]` item stays `blocked`.
+   `/b/[id]` is therefore not ported (marked `skip`). Remaining step for the owner: DNS and hosting for `www`.
 2. **Native-only features — DECIDED:** on the web, anything that reads phone contacts or opens
    SMS / WhatsApp becomes an **email invite** (type an email address, the backend sends the
    invitation; reuse the flows behind `business-invite-email` and `share-email`).
@@ -288,3 +288,4 @@ Billing:
     were removed (and `FilterChips`). Expired or past items stay reachable by direct link (the pages show "This offer
     has ended" / "This event has ended"). Owners will see past offers/events in the owner screens once those are
     built (Phase 3). The mobile app still has the filter chips; change it too if you want both to match.
+24. **App shell (2026-12-07).** `app/(app)/layout.tsx` now holds the sign-in check (`RequireAuth`) and the new `AppHeader` for every signed-in page; the old per-page wrappers were removed and `SiteHeader` was deleted (this closes #16: no signed-out buttons are needed inside the app). Links today: **Home** (`/dashboard`; labelled **Dashboard** for a business profile) and **Explore** (`/businesses`, also highlighted on business, offer, event and post pages), plus the profile name/photo and **Sign out**. On phones the links fold into a burger menu. Other tabs (Rewards, Chat, Profile, and the business Content / Analytics / Members) are omitted until their pages exist: add each to `navItemsFor` in `components/AppHeader.tsx` when ported. **Decide:** (a) profile switching (personal <-> business) is not in the shell, since there is no web switch screen yet (`profiles` comes back from `/auth/session`); (b) the app also bounces a business account that has not finished its name + category step to `create-business-profile` (and hides Chat for business); the web does neither until `/create-business-profile` exists; (c) Chat unread badge waits for chat (#3). **Seen, not mine:** in dev, reloading the page twice in a row on this machine ended in a 401 on `/auth/refresh` and a sign-in page (the first reload refreshed fine); sign-in, client-side navigation and one reload work. Worth checking the refresh-token rotation / cookie handling (and React dev double-effects in `AuthContext`) before deploy. `/dashboard` is now a thin server page (`export const instant = false`) around `components/dashboard/DashboardView.tsx`, its Sign out button moved into the header.

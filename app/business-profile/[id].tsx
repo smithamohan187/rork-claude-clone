@@ -1341,39 +1341,42 @@ function OffersTab({
           </Text>
         </View>
       )}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filterRow}
-      >
-        {OFFER_FILTERS.map((f) => {
-          const active = filter === f.key;
-          const count = counts[f.key];
-          return (
-            <TouchableOpacity
-              key={f.key}
-              activeOpacity={0.8}
-              onPress={() => onFilterChange(f.key)}
-              style={[
-                styles.filterChip,
-                active
-                  ? { backgroundColor: f.color, borderColor: f.color }
-                  : { backgroundColor: 'transparent', borderColor: f.color },
-              ]}
-              testID={`offer-filter-${f.key}`}
-            >
-              <Text
+      {/* Customers only see current offers, so only the owner gets the Active/Expired/Disabled filters. */}
+      {isOwner && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}
+        >
+          {OFFER_FILTERS.map((f) => {
+            const active = filter === f.key;
+            const count = counts[f.key];
+            return (
+              <TouchableOpacity
+                key={f.key}
+                activeOpacity={0.8}
+                onPress={() => onFilterChange(f.key)}
                 style={[
-                  styles.filterChipText,
-                  { color: active ? '#fff' : f.color, fontWeight: active ? '700' : '600' },
+                  styles.filterChip,
+                  active
+                    ? { backgroundColor: f.color, borderColor: f.color }
+                    : { backgroundColor: 'transparent', borderColor: f.color },
                 ]}
+                testID={`offer-filter-${f.key}`}
               >
-                {f.label} ({count})
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+                <Text
+                  style={[
+                    styles.filterChipText,
+                    { color: active ? '#fff' : f.color, fontWeight: active ? '700' : '600' },
+                  ]}
+                >
+                  {f.label} ({count})
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
 
       {isLoading ? (
         <ActivityIndicator color={ACCENT} style={{ marginTop: 24 }} />
@@ -1594,39 +1597,42 @@ function EventsTab({ businessId, isOwner, onShowSnack }: { businessId: string; i
           </Text>
         </View>
       )}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filterRow}
-      >
-        {EVENT_FILTERS.map((f) => {
-          const active = filter === f.key;
-          const count = counts[f.key];
-          return (
-            <TouchableOpacity
-              key={f.key}
-              activeOpacity={0.8}
-              onPress={() => setFilter(f.key)}
-              style={[
-                styles.filterChip,
-                active
-                  ? { backgroundColor: f.color, borderColor: f.color }
-                  : { backgroundColor: 'transparent', borderColor: f.color },
-              ]}
-              testID={`event-filter-${f.key}`}
-            >
-              <Text
+      {/* Customers only see upcoming events, so only the owner gets the Upcoming/Past/Cancelled filters. */}
+      {isOwner && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}
+        >
+          {EVENT_FILTERS.map((f) => {
+            const active = filter === f.key;
+            const count = counts[f.key];
+            return (
+              <TouchableOpacity
+                key={f.key}
+                activeOpacity={0.8}
+                onPress={() => setFilter(f.key)}
                 style={[
-                  styles.filterChipText,
-                  { color: active ? '#fff' : f.color, fontWeight: active ? '700' : '600' },
+                  styles.filterChip,
+                  active
+                    ? { backgroundColor: f.color, borderColor: f.color }
+                    : { backgroundColor: 'transparent', borderColor: f.color },
                 ]}
+                testID={`event-filter-${f.key}`}
               >
-                {f.label} ({count})
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+                <Text
+                  style={[
+                    styles.filterChipText,
+                    { color: active ? '#fff' : f.color, fontWeight: active ? '700' : '600' },
+                  ]}
+                >
+                  {f.label} ({count})
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
 
       {isLoading ? (
         <ActivityIndicator color={ACCENT} style={{ marginTop: 24 }} />
