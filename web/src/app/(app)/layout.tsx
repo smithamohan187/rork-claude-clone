@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { RequireAuth } from "@/components/RequireAuth";
+import { SiteFooter } from "@/components/public/SiteFooter";
 
 export const metadata: Metadata = {
   // Signed-in pages: nothing here for search engines.
@@ -17,6 +18,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <RequireAuth>
         <AppHeader />
         {children}
+        <SiteFooter />
       </RequireAuth>
     </Suspense>
   );
