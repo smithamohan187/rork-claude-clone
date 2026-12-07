@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Compass, Gift, Home, LayoutDashboard, LogOut, Menu, X, type LucideIcon } from "lucide-react";
+import { Bell, Compass, Gift, Home, LayoutDashboard, LogOut, Menu, X, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
 import { resolveMediaUrl } from "@/lib/api/client";
 import { markDeliberateSignOut } from "@/components/RequireAuth";
 
@@ -48,6 +49,7 @@ export function AppHeader() {
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const menuOpen = menuOpenOn === pathname;
+  const unread = useUnreadNotificationCount();
 
   const items = navItemsFor(user?.profile_type === "business");
   const homeHref = items[0].href;
@@ -115,6 +117,27 @@ export function AppHeader() {
           </nav>
         </div>
 
+        {/* Right side: notification bell (all sizes), then the account (tablet and up) and the burger (phones). */}
+        <div className="flex items-center gap-1 md:gap-3">
+          <Link
+            href="/notifications"
+            aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+            aria-current={pathname === "/notifications" ? "page" : undefined}
+            className={`relative flex size-11 cursor-pointer items-center justify-center rounded-full text-brand-dark outline-none transition hover:bg-light-green focus-visible:ring-2 focus-visible:ring-primary ${
+              pathname === "/notifications" ? "bg-light-green" : ""
+            }`}
+          >
+            <Bell className="size-[22px]" aria-hidden />
+            {unread > 0 ? (
+              <span
+                aria-hidden
+                className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white"
+              >
+                {unread > 99 ? "99+" : unread}
+              </span>
+            ) : null}
+          </Link>
+
         {/* Account: name and Sign out (desktop and tablet). */}
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
@@ -157,6 +180,7 @@ export function AppHeader() {
         >
           {menuOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
         </button>
+        </div>
       </div>
 
       {/* Phone menu. */}
