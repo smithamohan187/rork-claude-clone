@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { resolveMediaUrl } from "@/lib/api/client";
 import { takeWelcomeToast } from "@/lib/welcomeToast";
@@ -12,23 +13,33 @@ const TOAST_MS = 4000;
 // Placeholder signed-in dashboard content — proves auth end to end. Real dashboards come next.
 export function DashboardView() {
   const { user, authLoading } = useAuth();
+  const router = useRouter();
+  const isPersonal = user?.profile_type === "personal";
   const [toast, setToast] = useState<string | null>(null);
 
   // A sign-up page may have left a welcome message; show it once, then let it fade away.
   // The message is read inside the timer so a dev-mode double run can't lose it.
+  // A personal profile has no dashboard: its home is the feed (like the app). It is sent there
+  // as soon as the welcome message (if any) has been shown.
   useEffect(() => {
     let hide: ReturnType<typeof setTimeout> | undefined;
     const show = setTimeout(() => {
       const message = takeWelcomeToast();
-      if (!message) return;
+      if (!message) {
+        if (isPersonal) router.replace("/feed");
+        return;
+      }
       setToast(message);
-      hide = setTimeout(() => setToast(null), TOAST_MS);
+      hide = setTimeout(() => {
+        setToast(null);
+        if (isPersonal) router.replace("/feed");
+      }, TOAST_MS);
     }, 0);
     return () => {
       clearTimeout(show);
       clearTimeout(hide);
     };
-  }, []);
+  }, [isPersonal, router]);
 
   // (Not signed in → sign-in page is handled by app/(app)/layout.tsx.)
   if (authLoading || !user) {

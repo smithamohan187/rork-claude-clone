@@ -21,7 +21,7 @@ interface NavItem {
 // Content, Analytics, Members) get a link here when their page is ported.
 function navItemsFor(isBusiness: boolean): NavItem[] {
   return [
-    { href: "/dashboard", label: isBusiness ? "Dashboard" : "Home", icon: isBusiness ? LayoutDashboard : Home },
+    { href: isBusiness ? "/dashboard" : "/feed", label: isBusiness ? "Dashboard" : "Home", icon: isBusiness ? LayoutDashboard : Home },
     {
       href: "/businesses",
       label: "Explore",
@@ -48,6 +48,7 @@ export function AppHeader() {
   const menuOpen = menuOpenOn === pathname;
 
   const items = navItemsFor(user?.profile_type === "business");
+  const homeHref = items[0].href;
   const avatar = resolveMediaUrl(user?.avatar_url);
 
   // Escape closes the phone menu.
@@ -79,7 +80,7 @@ export function AppHeader() {
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-3 px-4 md:px-6">
         <div className="flex items-center gap-2 md:gap-6">
           <Link
-            href="/dashboard"
+            href={homeHref}
             className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Image
