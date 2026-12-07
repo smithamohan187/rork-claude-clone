@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Compass, Home, LayoutDashboard, LogOut, Menu, X, type LucideIcon } from "lucide-react";
+import { Compass, Gift, Home, LayoutDashboard, LogOut, Menu, X, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { resolveMediaUrl } from "@/lib/api/client";
 import { markDeliberateSignOut } from "@/components/RequireAuth";
@@ -28,6 +28,8 @@ function navItemsFor(isBusiness: boolean): NavItem[] {
       icon: Compass,
       alsoActiveOn: ["/business-profile", "/offers", "/events", "/posts"],
     },
+    // Customers only: a business account has Analytics on this tab in the app (not on the web yet).
+    ...(isBusiness ? [] : [{ href: "/rewards", label: "Rewards", icon: Gift }]),
   ];
 }
 
@@ -128,7 +130,7 @@ export function AppHeader() {
                   {user.display_name.trim().charAt(0).toUpperCase() || "?"}
                 </span>
               )}
-              <span className="max-w-[160px] truncate text-[14px] font-semibold text-foreground">
+              <span className="hidden max-w-[160px] truncate text-[14px] font-semibold text-foreground lg:inline">
                 {user.display_name}
               </span>
             </div>
