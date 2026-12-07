@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Compass, Gift, Home, LayoutDashboard, LogOut, Menu, X, type LucideIcon } from "lucide-react";
+import { Bell, Compass, Gift, Home, LayoutDashboard, LogOut, Menu, Settings, X, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
 import { resolveMediaUrl } from "@/lib/api/client";
@@ -16,7 +16,18 @@ interface NavItem {
   icon: LucideIcon;
   // Other page prefixes that belong to this link (so it stays highlighted on them).
   alsoActiveOn?: string[];
+  // Left out of the top bar between 768px and 1023px (too tight there); the avatar opens the page instead.
+  hideOnTablet?: boolean;
 }
+
+// The Profile tab, shown as "Settings" (it also covers the edit page and other people's profiles). Between 768px and 1023px it has no text link; the avatar opens it.
+const PROFILE_ITEM: NavItem = {
+  href: "/profile",
+  label: "Settings",
+  icon: Settings,
+  alsoActiveOn: ["/user-profile", "/my-profile", "/public-profile"],
+  hideOnTablet: true,
+};
 
 // Only pages that exist on the website today. The app's other tabs (Rewards, Chat, Profile,
 // Content, Analytics, Members) get a link here when their page is ported.
@@ -30,7 +41,12 @@ function navItemsFor(isBusiness: boolean): NavItem[] {
       alsoActiveOn: ["/business-profile", "/offers", "/events", "/posts"],
     },
     // Customers only: a business account has Analytics on this tab in the app (not on the web yet).
-    ...(isBusiness ? [] : [{ href: "/rewards", label: "Rewards", icon: Gift, alsoActiveOn: ["/coupon"] }]),
+    ...(isBusiness
+      ? []
+      : [
+          { href: "/rewards", label: "Rewards", icon: Gift, alsoActiveOn: ["/coupon"] },
+          PROFILE_ITEM,
+        ]),
   ];
 }
 
@@ -105,7 +121,7 @@ export function AppHeader() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`${linkBase} ${
+                  className={`${linkBase} ${item.hideOnTablet ? "max-lg:hidden" : ""} ${
                     active ? "bg-light-green text-brand-dark" : "text-foreground hover:bg-light-green hover:text-brand-dark"
                   }`}
                 >
@@ -141,7 +157,13 @@ export function AppHeader() {
         {/* Account: name and Sign out (desktop and tablet). */}
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
-            <div className="flex items-center gap-2.5" title={user.display_name}>
+            <Link
+              href="/profile"
+              aria-label="Settings"
+              aria-current={isActive(pathname, PROFILE_ITEM) ? "page" : undefined}
+              title={user.display_name}
+              className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
               {avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element -- backend-hosted image, host not configured for next/image yet
                 <img src={avatar} alt="" className="size-9 rounded-full object-cover" />
@@ -156,7 +178,7 @@ export function AppHeader() {
               <span className="hidden max-w-[160px] truncate text-[14px] font-semibold text-foreground lg:inline">
                 {user.display_name}
               </span>
-            </div>
+            </Link>
           ) : null}
           <button
             type="button"
