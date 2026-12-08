@@ -175,7 +175,7 @@ export function AppHeader() {
                   {user.display_name.trim().charAt(0).toUpperCase() || "?"}
                 </span>
               )}
-              <span className="hidden max-w-[160px] truncate text-[14px] font-semibold text-foreground lg:inline">
+              <span className="hidden max-w-[160px] truncate text-[14px] font-semibold text-foreground xl:inline">
                 {user.display_name}
               </span>
             </Link>
