@@ -122,7 +122,7 @@ export function ProfileView({ pushed = false }: { pushed?: boolean }) {
         entry("Scan Customer Coupon", "Redeem customer rewards in-store", QrCode, "#10B981", { comingSoon: true }),
         entry("Plan & Billing", "View and change your subscription plan", CreditCard, "#22C55E", { comingSoon: true }),
         entry("Messages", "Your conversations with customers", MessageSquare, "#1A5C35", { comingSoon: true }),
-        entry("Privacy & Security", "Manage your data & account safety", Shield, "#0D9488", { comingSoon: true }),
+        entry("Privacy & Security", "Manage your data & account safety", Shield, "#0D9488", { href: "/settings/privacy-security" }),
         entry("Help & Support", "FAQs, contact us, report a problem", CircleHelp, "#3B82F6", { href: "/help-support" }),
       ]
     : [
@@ -132,7 +132,7 @@ export function ProfileView({ pushed = false }: { pushed?: boolean }) {
         entry("Create Business Profile", "Register your business on TouchPoint", Briefcase, "#3B82F6", { comingSoon: true }),
         entry("Edit Profile", "Update your personal details", UserPen, "#1A5C35", { href: "/my-profile" }),
         entry("Messages", "Your conversations with businesses", MessageSquare, "#1A5C35", { comingSoon: true }),
-        entry("Privacy & Security", "Manage your data & account safety", Shield, "#0D9488", { comingSoon: true }),
+        entry("Privacy & Security", "Manage your data & account safety", Shield, "#0D9488", { href: "/settings/privacy-security" }),
         entry("Help & Support", "FAQs, contact us, report a problem", CircleHelp, "#3B82F6", { href: "/help-support" }),
       ];
   // Web-only shortcuts to pages that already exist.
