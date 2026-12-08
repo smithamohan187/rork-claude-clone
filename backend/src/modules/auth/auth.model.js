@@ -287,7 +287,7 @@ async function atomicRevokeRefreshTokenById(id) {
 // Fast lookup for SHA-256-hashed tokens (issued by /auth/refresh endpoint)
 async function getActiveRefreshTokenByHash(tokenHash) {
   const { rows } = await query(
-    `SELECT id, user_id, token_hash
+    `SELECT id, user_id, token_hash, device_info, ip_address
      FROM refresh_tokens
      WHERE token_hash = $1
        AND revoked_at IS NULL
@@ -301,7 +301,7 @@ async function getActiveRefreshTokenByHash(tokenHash) {
 // Fallback scan for bcrypt-hashed tokens (issued by /auth/login endpoint)
 async function getAllActiveRefreshTokens() {
   const { rows } = await query(
-    `SELECT id, user_id, token_hash
+    `SELECT id, user_id, token_hash, device_info, ip_address
      FROM refresh_tokens
      WHERE revoked_at IS NULL
        AND expires_at > NOW()

@@ -179,7 +179,8 @@ const changePasswordHandler = asyncHandler(async (req, res) => {
 });
 
 const listSessionsHandler = asyncHandler(async (req, res) => {
-  const { currentRefreshToken } = req.query;
+  // The app sends its refresh token in the query; the website keeps it in an httpOnly cookie instead.
+  const currentRefreshToken = req.query.currentRefreshToken || (req.cookies && req.cookies.refreshToken);
   const sessions = await listSessions(req.user.userId, currentRefreshToken);
   return res.status(200).json(ok({ sessions }));
 });

@@ -337,7 +337,9 @@ async function refreshAccessToken(incomingToken) {
   const newTokenHash = crypto.createHash('sha256').update(newRawToken).digest('hex');
   const expiresAt    = new Date(Date.now() + REFRESH_TOKEN_EXPIRY_MS);
 
-  await insertRefreshToken(user.user_id, newTokenHash, expiresAt);
+  // Keep the device label and address of the session being renewed, so the Active Sessions list
+  // does not turn into "Unknown device" after the first renewal.
+  await insertRefreshToken(user.user_id, newTokenHash, expiresAt, tokenRecord.device_info, tokenRecord.ip_address);
 
   return { accessToken, refreshToken: newRawToken };
 }
@@ -448,13 +450,22 @@ async function listSessions(userId, currentRefreshToken) {
     ? crypto.createHash('sha256').update(currentRefreshToken).digest('hex')
     : null;
 
-  return rows.map((row) => ({
+  // A token issued by /auth/refresh is stored as a SHA-256 hash; one issued by /auth/login is stored
+  // as a bcrypt hash (starts with "$2"), so each kind is compared its own way.
+  const isCurrentRow = async (row) => {
+    if (!currentRefreshToken || !row.token_hash) return false;
+    if (row.token_hash.startsWith('$2')) return bcrypt.compare(currentRefreshToken, row.token_hash);
+    return row.token_hash === currentHash;
+  };
+  const flags = await Promise.all(rows.map(isCurrentRow));
+
+  return rows.map((row, i) => ({
     id: row.id,
     deviceInfo: row.device_info,
     ipAddress: row.ip_address,
     createdAt: row.created_at,
     expiresAt: row.expires_at,
-    isCurrent: currentHash !== null && row.token_hash === currentHash,
+    isCurrent: flags[i],
   }));
 }
 
