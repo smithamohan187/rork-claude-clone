@@ -128,7 +128,7 @@ export function ProfileView({ pushed = false }: { pushed?: boolean }) {
     : [
         entry("Bookmarks", "Favourites, offers & events", Bookmark, "#1A5C35", { href: "/saved" }),
         entry("My Subscriptions", "Manage businesses you follow", Store, "#1A5C35", { href: "/subscribed-businesses" }),
-        entry("Trusted Friends", "Friends you've brought into TouchPoint", Users2, "#00B246", { comingSoon: true }),
+        entry("Trusted Friends", "Friends you've brought into TouchPoint", Users2, "#00B246", { href: "/my-referrals" }),
         entry("Create Business Profile", "Register your business on TouchPoint", Briefcase, "#3B82F6", { comingSoon: true }),
         entry("Edit Profile", "Update your personal details", UserPen, "#1A5C35", { href: "/my-profile" }),
         entry("Messages", "Your conversations with businesses", MessageSquare, "#1A5C35", { comingSoon: true }),

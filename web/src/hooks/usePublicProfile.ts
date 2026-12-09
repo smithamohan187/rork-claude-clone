@@ -21,7 +21,7 @@ export function usePublicProfile(profileId: string | null) {
   // The same list "My Referrals" uses; a failure here only hides the "How you're connected" card.
   const referrals = useQuery({
     queryKey: ["my-referrals", viewer],
-    queryFn: fetchMyReferrals,
+    queryFn: () => fetchMyReferrals(),
     enabled: Boolean(profileId),
     retry: false,
   });

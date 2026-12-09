@@ -2,20 +2,26 @@
 
 import { useState } from "react";
 import { CheckCircle, Copy } from "lucide-react";
+import { copyText } from "@/lib/clipboard";
 
-// "Copy" button for a coupon code. Says "Copied" for two seconds; stays quiet if the browser refuses.
-export function CopyCodeButton({ code, className = "" }: { code: string; className?: string }) {
-  const [copied, setCopied] = useState(false);
+// "Copy" button for a code or a link. Says "Copied" for two seconds; if the browser refuses both
+// ways of copying it says "Copy failed" so the visitor knows to select the text by hand.
+export function CopyCodeButton({
+  code,
+  label = "Copy",
+  className = "",
+}: {
+  code: string;
+  label?: string;
+  className?: string;
+}) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
-  // Puts the code on the clipboard.
+  // Puts the text on the clipboard and shows the result for a moment.
   async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard not allowed here: the code is still visible and can be selected by hand.
-    }
+    const ok = await copyText(code);
+    setState(ok ? "copied" : "failed");
+    setTimeout(() => setState("idle"), 2000);
   }
 
   return (
@@ -24,8 +30,8 @@ export function CopyCodeButton({ code, className = "" }: { code: string; classNa
       onClick={handleCopy}
       className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-brand-dark px-4 text-[13px] font-semibold text-white outline-none transition hover:bg-brand-dark/90 focus-visible:ring-4 focus-visible:ring-primary/40 ${className}`}
     >
-      {copied ? <CheckCircle size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
-      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      {state === "copied" ? <CheckCircle size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+      <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : label}</span>
     </button>
   );
 }
