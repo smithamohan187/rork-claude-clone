@@ -30,7 +30,6 @@ import {
 } from 'lucide-react-native';
 import { Colors } from '@/constants/colors';
 import { useSubscribedBusinesses, SubscribedBusinessItem } from '@/hooks/useSubscribedBusinesses';
-import TierBadge, { getTierGradient } from '@/components/TierBadge';
 
 
 interface ChatMessage {
@@ -215,9 +214,6 @@ function BusinessCard({
         testID={`open-business-${item.id}`}
       >
         <Image source={{ uri: item.cover }} style={styles.cover} contentFit="cover" />
-        <View style={styles.tierBadgeWrap}>
-          <TierBadge tierName={item.tier} size="small" showLabel testID={`tier-badge-${item.id}`} />
-        </View>
       </TouchableOpacity>
 
       <View style={styles.cardBody}>
@@ -261,14 +257,6 @@ function BusinessCard({
           <View style={styles.statCol}>
             <Text style={styles.statValue}>{item.activeOffers}</Text>
             <Text style={styles.statLabel}>Active Offers</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statCol}>
-            <View style={styles.tierInline}>
-              <View style={[styles.tierDot, { backgroundColor: getTierGradient(item.tier)[0] }]} />
-              <Text style={[styles.statValue, { color: getTierGradient(item.tier)[0] }]}>{item.tier}</Text>
-            </View>
-            <Text style={styles.statLabel}>Tier</Text>
           </View>
         </View>
 
@@ -578,11 +566,6 @@ const styles = StyleSheet.create({
   },
   coverWrap: { width: '100%', height: 150, position: 'relative' },
   cover: { width: '100%', height: '100%' },
-  tierBadgeWrap: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-  },
   cardBody: { padding: 14 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   titleLeft: { flex: 1, paddingRight: 8 },
@@ -622,7 +605,6 @@ const styles = StyleSheet.create({
   statDivider: { width: 1, height: 24, backgroundColor: '#e5e7eb' },
   statValue: { fontSize: 14, fontWeight: '700' as const, color: Colors.text },
   statLabel: { fontSize: 11, color: Colors.textSecondary, marginTop: 2 },
-  tierInline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   actionsRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
   actionBtn: {
     flex: 1,

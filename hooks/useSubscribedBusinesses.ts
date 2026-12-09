@@ -18,7 +18,6 @@ export interface SubscribedBusinessItem {
   tags: string[];
   points: number;
   activeOffers: number;
-  tier: 'Bronze' | 'Silver' | 'Gold' | 'Platinum';
 }
 
 function mapItem(raw: any): SubscribedBusinessItem {
@@ -37,7 +36,6 @@ function mapItem(raw: any): SubscribedBusinessItem {
     tags: [],
     points: raw.points ?? 0,
     activeOffers: raw.active_offer_count ?? 0,
-    tier: 'Bronze',
   };
 }
 

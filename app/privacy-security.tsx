@@ -14,7 +14,6 @@ import {
   KeyRound,
   Smartphone,
   Activity,
-  Download,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -146,25 +145,6 @@ export default function PrivacySecurityScreen() {
               </React.Fragment>
             );
           })}
-        </Surface>
-
-        <Text style={styles.sectionTitle}>Data</Text>
-        <Surface style={styles.sectionCard} elevation={1}>
-          <TouchableOpacity
-            style={styles.listRow}
-            onPress={() => router.push('/download-data' as any)}
-            activeOpacity={0.7}
-            testID="privacy-download-data"
-          >
-            <View style={[styles.iconWrap, { backgroundColor: '#00B246' + '14' }]}>
-              <Download size={18} color="#00B246" />
-            </View>
-            <View style={styles.listTextWrap}>
-              <Text style={styles.listTitle}>Download My Data</Text>
-              <Text style={styles.listDesc}>Request a copy of your personal data</Text>
-            </View>
-            <ChevronRight size={18} color="#A0AABB" />
-          </TouchableOpacity>
         </Surface>
 
         <View style={styles.bottomSpacer} />

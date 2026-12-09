@@ -182,11 +182,6 @@ export const authApi = {
   async revokeSession(sessionId: string): Promise<ApiResult<{ message: string }>> {
     return apiClient.delete(`/auth/sessions/${sessionId}`);
   },
-
-  // Fetch a full export of the caller's own data — GET /auth/export-data
-  async exportData(): Promise<ApiResult<Record<string, unknown>>> {
-    return apiClient.get<Record<string, unknown>>('/auth/export-data');
-  },
 };
 
 export type AuthSession = {
