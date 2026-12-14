@@ -8,4 +8,9 @@
 const PLAY_STORE_URL = null; // e.g. 'https://play.google.com/store/apps/details?id=app.rork.refer_process_v10'
 const APP_STORE_URL = null;  // e.g. 'https://apps.apple.com/app/idXXXXXXXXXX'
 
-module.exports = { PLAY_STORE_URL, APP_STORE_URL };
+// Address of the TouchPoints website (no trailing slash), e.g. 'https://www.touchpoint-app.com'.
+// When set, the share-preview page also offers "Continue on the web" (website sign-up / sign-in that
+// uses the link's code). Leave it unset and the page is exactly as before.
+const WEB_APP_URL = (process.env.WEB_APP_URL || '').trim().replace(/\/$/, '') || null;
+
+module.exports = { PLAY_STORE_URL, APP_STORE_URL, WEB_APP_URL };

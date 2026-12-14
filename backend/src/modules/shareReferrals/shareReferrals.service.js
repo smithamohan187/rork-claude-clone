@@ -16,7 +16,7 @@ const REFER_CONTENT_LOOKUP = {
   post:  { getById: (id) => postsModel.getPostById(id, null), noun: 'post' },
 };
 const { SHARE_BASE_URL } = require('../../config/shareUrl');
-const { PLAY_STORE_URL, APP_STORE_URL } = require('../../config/appDownloadLinks');
+const { PLAY_STORE_URL, APP_STORE_URL, WEB_APP_URL } = require('../../config/appDownloadLinks');
 
 // Maps a content type to its in-app detail route + the id param name that route expects.
 const ROUTE_BY_CONTENT = {
@@ -187,7 +187,7 @@ function buildAppSchemeUrl(webUrl) {
   }
 }
 
-function buildPreviewHtml({ title, description, image_url, url }) {
+function buildPreviewHtml({ title, description, image_url, url, code }) {
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(truncate(description, 200));
   const safeUrl = escapeHtml(url);
@@ -211,6 +211,16 @@ function buildPreviewHtml({ title, description, image_url, url }) {
     : `<span class="btn btn-store btn-disabled" aria-disabled="true">
          <span class="btn-store-kicker">COMING SOON</span><span class="btn-store-name">App Store</span>
        </span>`;
+
+  // Optional web route (only when WEB_APP_URL is configured): the website's sign-up / sign-in pick the
+  // code up from ?invite= and use it the same way the app does.
+  const webButtons =
+    WEB_APP_URL && code
+      ? `<a class="btn btn-store" href="${escapeHtml(`${WEB_APP_URL}/sign-up?invite=${encodeURIComponent(code)}`)}">
+         <span class="btn-store-kicker">NO APP NEEDED</span><span class="btn-store-name">Continue on the web</span>
+       </a>
+       <p class="footnote"><a style="color:#fff" href="${escapeHtml(`${WEB_APP_URL}/sign-in?invite=${encodeURIComponent(code)}`)}">Already have an account? Sign in</a></p>`
+      : '';
 
   return `<!DOCTYPE html>
 <html>
@@ -328,6 +338,7 @@ ${imageTag}<meta name="description" content="${safeDescription}">
   <a class="btn btn-primary" href="${appSchemeUrl}">Open in TouchPoints</a>
   ${playStoreButton}
   ${appStoreButton}
+  ${webButtons}
 
   <p class="footnote">Don't have the app yet? Get it above to see the full experience.</p>
 </div>
@@ -361,9 +372,10 @@ async function renderSharePreviewHtml(referral_code, requestOrigin) {
       description: og?.description || DEFAULT_OG.description,
       image_url: resolveAbsoluteImageUrl(og?.image_url, requestOrigin),
       url,
+      code: referral_code,
     });
   } catch {
-    return buildPreviewHtml({ ...DEFAULT_OG, url });
+    return buildPreviewHtml({ ...DEFAULT_OG, url, code: referral_code });
   }
 }
 
