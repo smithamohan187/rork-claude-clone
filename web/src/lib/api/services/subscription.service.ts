@@ -24,6 +24,8 @@ export async function unsubscribeFromBusiness(businessId: string): Promise<void>
 // One business in "My Subscriptions" (GET /subscriptions/my-businesses).
 export interface SubscribedBusiness {
   id: string;
+  // The business's own profile: who a chat message is sent to.
+  business_profile_id: string;
   name: string;
   description: string;
   cover_url: string | null;
@@ -49,4 +51,18 @@ export async function fetchSubscribedBusinesses(): Promise<SubscribedBusiness[]>
     active_offer_count: Number(b.active_offer_count) || 0,
     points: Number(b.points) || 0,
   }));
+}
+
+// One subscriber of the signed-in business.
+export interface BusinessMember {
+  profile_id: string;
+  display_name: string;
+  avatar_url: string | null;
+}
+
+// The subscribers of the signed-in business (business accounts only).
+export async function fetchMyBusinessMembers(): Promise<BusinessMember[]> {
+  const result = await apiClient.get<BusinessMember[]>("/subscriptions/members");
+  if (!result.success) throw new Error(result.error ?? "Could not load your members");
+  return (result.data ?? []).map((m) => ({ ...m, avatar_url: resolveMediaUrl(m.avatar_url) }));
 }

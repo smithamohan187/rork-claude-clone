@@ -71,17 +71,14 @@ export function SubscribedCard({ item, onUnsubscribe }: { item: SubscribedBusine
         </dl>
 
         <div className="flex gap-2.5">
-          {/* Messages need the chat screens, which are not on the website yet. */}
-          <button
-            type="button"
-            disabled
-            title="Messages are coming soon"
-            className="flex min-h-11 flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-[14px] font-bold text-white opacity-50"
+          <Link
+            href={`/messages?type=business&to=${encodeURIComponent(item.business_profile_id)}`}
+            aria-label={`Message ${item.name}`}
+            className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-[14px] font-bold text-white outline-none transition hover:bg-primary/90 focus-visible:ring-4 focus-visible:ring-primary/40"
           >
             <MessageCircle size={16} aria-hidden />
             Message
-            <span className="rounded-full bg-white/25 px-1.5 text-[10px] font-semibold">Soon</span>
-          </button>
+          </Link>
           <button
             type="button"
             onClick={() => onUnsubscribe(item)}

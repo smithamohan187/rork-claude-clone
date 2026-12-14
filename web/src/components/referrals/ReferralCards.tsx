@@ -21,7 +21,7 @@ function TypeBadge({ isApp }: { isApp: boolean }) {
 }
 
 // One person from the My Referrals list. The top part opens their public profile, as in the app.
-// The row has no business id, so the business name cannot link to its page. Chat does not exist on the web yet.
+// The row has no business id, so the business name cannot link to its page.
 export function ReferralCard({ item }: { item: CombinedReferral }) {
   const isApp = item.joined_context === "touchpoints";
   const destination = isApp ? "TouchPoint" : (item.business_name ?? "a business");
@@ -59,14 +59,14 @@ export function ReferralCard({ item }: { item: CombinedReferral }) {
         </div>
 
         <div className="mt-auto flex justify-end">
-          <span
-            aria-disabled="true"
-            title="Chat is coming soon"
-            className="flex min-h-9 cursor-not-allowed items-center gap-1.5 rounded-full bg-input-fill px-3.5 text-[13px] font-semibold text-placeholder"
+          <Link
+            href={`/messages?type=friend&to=${encodeURIComponent(item.profile_id)}`}
+            aria-label={`Chat with ${item.display_name}`}
+            className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-light-green px-3.5 text-[13px] font-semibold text-brand-dark outline-none transition hover:bg-primary/20 focus-visible:ring-4 focus-visible:ring-primary/40"
           >
             <MessageCircle size={14} aria-hidden />
-            Chat · Soon
-          </span>
+            Chat
+          </Link>
         </div>
       </div>
     </li>

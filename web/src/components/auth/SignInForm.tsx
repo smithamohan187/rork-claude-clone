@@ -6,6 +6,7 @@ import { useSignIn } from "@/hooks/useSignIn";
 import { AUTH_TEXT_LINK, AuthChecking, AuthSubmitButton, PasswordToggle } from "./AuthControls";
 import { AuthField } from "./AuthField";
 import { AuthShell } from "./AuthShell";
+import { InviteNotice } from "./InviteNotice";
 import { SplitHeading } from "./FormParts";
 
 // The sign-in card — web version of app/(auth)/sign-in.tsx.
@@ -28,6 +29,7 @@ export function SignInForm() {
       <SplitHeading title="Welcome back" subtitle="Sign in to continue" />
 
       <div className="md:flex md:min-h-[440px] md:flex-col md:justify-center md:p-10 lg:p-12">
+        <InviteNotice />
         {!showForm ? (
           <AuthChecking />
         ) : (

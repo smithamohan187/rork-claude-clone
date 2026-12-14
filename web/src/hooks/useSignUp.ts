@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { queueWelcomeToast } from "@/lib/welcomeToast";
+import { applyPendingInvite, captureInviteFromUrl, signUpFieldsFor } from "@/lib/pendingInvite";
 import { checkedString, computeStrength, EMAIL_PATTERN, passwordProblem, toSignUpMessage } from "@/lib/authRules";
 
 // What is wrong with the full name, or null if it is fine.
@@ -60,6 +61,8 @@ export function useSignUp() {
   // below doesn't cut off the success message (the app's holdAuthRedirect does the same).
   const [holdRedirect, setHoldRedirect] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
+  // Where to go after signing up when the visitor came from an invite link (else the dashboard).
+  const [destination, setDestination] = useState<string | null>(null);
 
   const {
     register,
@@ -82,18 +85,22 @@ export function useSignUp() {
   const interests = useWatch({ control, name: "interests" });
 
   // Already had a valid session? Leave this page.
+  // A signed-in visitor who followed an invite link joins straight away.
   useEffect(() => {
-    if (!authLoading && isAuthenticated && !holdRedirect) router.replace("/dashboard");
+    if (authLoading || !isAuthenticated || holdRedirect) return;
+    captureInviteFromUrl()
+      .then(applyPendingInvite)
+      .then((to) => router.replace(to ?? "/dashboard"));
   }, [authLoading, isAuthenticated, holdRedirect, router]);
 
   // Signed up: go straight to the dashboard, which shows the welcome message as a toast.
   useEffect(() => {
     if (!succeeded) return;
-    queueWelcomeToast("Registration successful! Welcome to TouchPoints.");
+    if (!destination) queueWelcomeToast("Registration successful! Welcome to TouchPoints.");
     // Don't leave the typed details behind for the next person on this browser.
     reset(EMPTY_FORM);
-    router.replace("/dashboard");
-  }, [succeeded, reset, router]);
+    router.replace(destination ?? "/dashboard");
+  }, [succeeded, destination, reset, router]);
 
   // Next.js keeps this page alive (hidden) after you navigate away, so wipe the passwords
   // and old messages when that happens.
@@ -107,6 +114,7 @@ export function useSignUp() {
       setSubmitError(null);
       setHoldRedirect(false);
       setSucceeded(false);
+      setDestination(null);
     },
     [resetField, clearErrors],
   );
@@ -135,6 +143,8 @@ export function useSignUp() {
     setSubmitError(null);
     setHoldRedirect(true);
     try {
+      // The invite link (if any) decides which code the backend gets.
+      const invite = await captureInviteFromUrl();
       await signUp({
         email: values.email.toLowerCase(),
         password: values.password,
@@ -142,8 +152,10 @@ export function useSignUp() {
         phone: values.phone || undefined,
         location: values.location,
         interests: values.interests.length ? values.interests : undefined,
-        referral_code: values.referralCode.toUpperCase() || undefined,
+        ...signUpFieldsFor(invite, values.referralCode.toUpperCase()),
       });
+      // Joins the inviting business (with any welcome points) and picks the page to open.
+      setDestination(await applyPendingInvite());
       setSucceeded(true);
     } catch (err) {
       setHoldRedirect(false);

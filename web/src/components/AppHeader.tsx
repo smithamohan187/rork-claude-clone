@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Compass, Gift, Home, LayoutDashboard, LogOut, Menu, Settings, X, type LucideIcon } from "lucide-react";
+import { Bell, Compass, Gift, Home, LayoutDashboard, LogOut, Menu, MessageSquare, Settings, X, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useUnreadMessagesCount } from "@/hooks/useConversations";
 import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
 import { resolveMediaUrl } from "@/lib/api/client";
 import { markDeliberateSignOut } from "@/components/RequireAuth";
@@ -66,6 +67,7 @@ export function AppHeader() {
   const [signingOut, setSigningOut] = useState(false);
   const menuOpen = menuOpenOn === pathname;
   const unread = useUnreadNotificationCount();
+  const unreadMessages = useUnreadMessagesCount();
 
   const items = navItemsFor(user?.profile_type === "business");
   const homeHref = items[0].href;
@@ -133,8 +135,26 @@ export function AppHeader() {
           </nav>
         </div>
 
-        {/* Right side: notification bell (all sizes), then the account (tablet and up) and the burger (phones). */}
+        {/* Right side: chat and notification buttons (all sizes), then the account (tablet and up) and the burger (phones). */}
         <div className="flex items-center gap-1 md:gap-3">
+          <Link
+            href="/messages"
+            aria-label={unreadMessages > 0 ? `Messages, ${unreadMessages} unread` : "Messages"}
+            aria-current={pathname === "/messages" ? "page" : undefined}
+            className={`relative flex size-11 cursor-pointer items-center justify-center rounded-full text-brand-dark outline-none transition hover:bg-light-green focus-visible:ring-2 focus-visible:ring-primary ${
+              pathname === "/messages" ? "bg-light-green" : ""
+            }`}
+          >
+            <MessageSquare className="size-[22px]" aria-hidden />
+            {unreadMessages > 0 ? (
+              <span
+                aria-hidden
+                className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white"
+              >
+                {unreadMessages > 99 ? "99+" : unreadMessages}
+              </span>
+            ) : null}
+          </Link>
           <Link
             href="/notifications"
             aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
@@ -187,7 +207,7 @@ export function AppHeader() {
             className="flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-brand-dark/40 px-4 text-[15px] font-semibold text-brand-dark outline-none transition hover:bg-light-green focus-visible:ring-4 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogOut className="size-[18px]" aria-hidden />
-            Sign out
+            <span className="max-lg:sr-only">Sign out</span>
           </button>
         </div>
 

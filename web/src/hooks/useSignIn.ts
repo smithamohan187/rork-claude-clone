@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { toPlainMessage } from "@/lib/errors";
+import { applyPendingInvite, captureInviteFromUrl } from "@/lib/pendingInvite";
 import { readReturnTo } from "@/lib/returnTo";
 
 // Says what is wrong with the "email or phone" box, or null if it is fine.
@@ -45,6 +46,8 @@ export function useSignIn() {
   const { signIn, isAuthenticated, authLoading } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // True from pressing Login until we leave, so the redirect below waits for an invite link to be used.
+  const [holdRedirect, setHoldRedirect] = useState(false);
 
   const {
     register,
@@ -62,9 +65,13 @@ export function useSignIn() {
 
   // Signed in (just now, or already had a valid session)? Leave this page, going back to the
   // page the visitor first asked for (?next=) if there was one.
+  // A visitor who followed an invite link joins that business first.
   useEffect(() => {
-    if (!authLoading && isAuthenticated) router.replace(readReturnTo() ?? "/dashboard");
-  }, [authLoading, isAuthenticated, router]);
+    if (authLoading || !isAuthenticated || holdRedirect) return;
+    captureInviteFromUrl()
+      .then(applyPendingInvite)
+      .then((to) => router.replace(to ?? readReturnTo() ?? "/dashboard"));
+  }, [authLoading, isAuthenticated, holdRedirect, router]);
 
   // Next.js keeps this page alive (hidden) after you navigate away, so wipe the password
   // and any old error messages when that happens.
@@ -74,6 +81,7 @@ export function useSignIn() {
       clearErrors();
       setShowPassword(false);
       setSubmitError(null);
+      setHoldRedirect(false);
     },
     [resetField, clearErrors],
   );
@@ -86,6 +94,7 @@ export function useSignIn() {
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
+    setHoldRedirect(true);
     try {
       await signIn({
         identifier: normaliseIdentifier(values.identifier),
@@ -93,7 +102,11 @@ export function useSignIn() {
       });
       // Don't leave the typed details behind for the next person on this browser.
       reset();
+      // Use the invite link (if any): subscribes them to the business and opens its page.
+      await captureInviteFromUrl();
+      router.replace((await applyPendingInvite()) ?? readReturnTo() ?? "/dashboard");
     } catch (err) {
+      setHoldRedirect(false);
       setSubmitError(toPlainMessage(err, "Login failed. Please try again."));
     }
   });

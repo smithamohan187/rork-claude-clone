@@ -25,8 +25,7 @@ import {
   UserPen,
   Users,
   Users2,
-  type LucideIcon,
-} from "lucide-react";
+  type LucideIcon, UserPlus } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useMyProfile } from "@/hooks/useMyProfile";
 import { useRewardTier } from "@/hooks/useRewardTier";
@@ -121,7 +120,7 @@ export function ProfileView({ pushed = false }: { pushed?: boolean }) {
         entry("Reward Configuration", "Set up tiers, rewards and points", Gift, "#1A5C35", { comingSoon: true }),
         entry("Scan Customer Coupon", "Redeem customer rewards in-store", QrCode, "#10B981", { comingSoon: true }),
         entry("Plan & Billing", "View and change your subscription plan", CreditCard, "#22C55E", { comingSoon: true }),
-        entry("Messages", "Your conversations with customers", MessageSquare, "#1A5C35", { comingSoon: true }),
+        entry("Messages", "Your conversations with customers", MessageSquare, "#1A5C35", { href: "/messages" }),
         entry("Privacy & Security", "Manage your data & account safety", Shield, "#0D9488", { href: "/settings/privacy-security" }),
         entry("Help & Support", "FAQs, contact us, report a problem", CircleHelp, "#3B82F6", { href: "/help-support" }),
       ]
@@ -131,14 +130,14 @@ export function ProfileView({ pushed = false }: { pushed?: boolean }) {
         entry("Trusted Friends", "Friends you've brought into TouchPoint", Users2, "#00B246", { href: "/my-referrals" }),
         entry("Create Business Profile", "Register your business on TouchPoint", Briefcase, "#3B82F6", { comingSoon: true }),
         entry("Edit Profile", "Update your personal details", UserPen, "#1A5C35", { href: "/my-profile" }),
-        entry("Messages", "Your conversations with businesses", MessageSquare, "#1A5C35", { comingSoon: true }),
+        entry("Messages", "Your conversations with businesses", MessageSquare, "#1A5C35", { href: "/messages" }),
         entry("Privacy & Security", "Manage your data & account safety", Shield, "#0D9488", { href: "/settings/privacy-security" }),
         entry("Help & Support", "FAQs, contact us, report a problem", CircleHelp, "#3B82F6", { href: "/help-support" }),
       ];
   // Web-only shortcuts to pages that already exist.
   const shortcuts: MenuEntry[] = [
     ...(isBusiness
-      ? [entry("Dashboard", "Your business at a glance", LayoutDashboard, "#1A5C35", { href: "/dashboard" })]
+      ? [entry("Dashboard", "Your business at a glance", LayoutDashboard, "#1A5C35", { href: "/dashboard" }), entry("Invite Customers", "Invite people to subscribe to your business", UserPlus, "#00B246", { href: "/invite-customers" })]
       : [
           entry("My Rewards", "Points, tiers and rewards", Gift, "#E0A52E", { href: "/rewards" }),
           entry("My Coupons", "Coupons you have redeemed", Ticket, "#EC4899", { href: "/rewards/coupons" }),

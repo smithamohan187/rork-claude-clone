@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ChatSocketProvider } from "@/contexts/ChatSocketContext";
 
 export function Providers({ children }: { children: ReactNode }) {
   // One QueryClient per browser session (created lazily so it isn't shared between requests).
@@ -11,7 +12,9 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider>
+        <ChatSocketProvider>{children}</ChatSocketProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

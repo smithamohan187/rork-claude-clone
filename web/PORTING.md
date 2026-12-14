@@ -44,16 +44,16 @@ dropped). `b/[id]` and `s/[code]` currently exist on the backend domain — see 
 > reachable without signing in — confirm those with the owner before porting. `/businesses` has been moved behind sign-in — see Needs human #18.
 
 - [ ] ported — `app/(tabs)/marketplace/businessDirectory.tsx` → `/businesses` &nbsp; Business directory
-- [ ] todo — `app/(tabs)/marketplace/index.tsx` → `/marketplace`
+- [ ] ported — `app/(tabs)/marketplace/index.tsx` → `/businesses` &nbsp; same list as the directory; its "Invite a Business" banner is on that page
 - [ ] ported — `app/business-profile/[id].tsx` → `/business-profile/[id]` &nbsp; Business profile (read-only + subscribe; see Needs human #19)
-- [ ] todo — `app/business/[id].tsx` → `/business/[id]`
+- [ ] skip — `app/business/[id].tsx` &nbsp; old screen on sample data; the real business page is `/business-profile/[id]`
 - [ ] skip — `app/b/[id].tsx` → `/b/[id]` &nbsp; QR "scan to subscribe" landing is served by the backend at `touchpoint-app.com/b/:id` (decided, Needs human #1)
 - [ ] ported — `app/view-offer.tsx` → `/offers/[id]` &nbsp; Offer page (signed-in only; see Needs human #20)
 - [ ] ported — `app/view-event.tsx` → `/events/[id]` &nbsp; Event page (signed-in only; see Needs human #21)
 - [ ] ported — `app/view-post.tsx` → `/posts/[id]` &nbsp; Post page (signed-in only; see Needs human #22)
-- [ ] todo — `app/offers.tsx` → `/offers`
-- [ ] todo — `app/promotion/[id].tsx` → `/promotion/[id]`
-- [ ] todo — `app/product/[id].tsx` → `/product/[id]`
+- [ ] skip — `app/offers.tsx` &nbsp; old offers list on sample data; real offers show in the feed and at `/offers/[id]`
+- [ ] skip — `app/promotion/[id].tsx` &nbsp; old page on sample data; real promotions are offers at `/offers/[id]`
+- [ ] skip — `app/product/[id].tsx` &nbsp; shop page on sample data; the backend has no products
 - [ ] blocked — `app/full-map.tsx` → `/map` &nbsp; Map of businesses (see Needs human #30)
 - [ ] ported — `app/privacy-policy.tsx` → `/privacy-policy` &nbsp; Public page (no sign-in)
 - [ ] ported — `app/terms-conditions.tsx` → `/terms-conditions` &nbsp; Public page (no sign-in)
@@ -65,15 +65,15 @@ Navigation shell first (sidebar/top bar replacing the mobile bottom tabs):
 
 - [ ] ported — `app/(tabs)/_layout.tsx` → `(app)/layout.tsx` &nbsp; App shell + navigation (see Needs human #24)
 - [ ] ported — `app/(tabs)/feed/index.tsx` → `/feed` &nbsp; Home feed (see Needs human #25)
-- [ ] todo — `app/(tabs)/feed/community.tsx` → `/feed/community`
+- [ ] skip — `app/(tabs)/feed/community.tsx` &nbsp; community feed on sample data
 - [ ] todo — `app/(tabs)/feed/personalised.tsx` → `/feed/personalised`
 - [ ] ported — `app/(tabs)/feed/notifications.tsx` → `/notifications` &nbsp; Notifications (see Needs human #27)
 - [ ] ported — `app/(tabs)/rewards/index.tsx` → `/rewards` &nbsp; Points, tiers, rewards, **redeem pop-up** (see Needs human #26, #28)
 - [ ] ported — `app/(tabs)/rewards/coupons.tsx` → `/rewards/coupons` &nbsp; My Coupons (see Needs human #28, #29)
 - [ ] ported — `app/coupon/[id].tsx` → `/coupon/[id]` &nbsp; Coupon with QR + countdown (see Needs human #28, #29)
-- [ ] todo — `app/scan-coupon.tsx` → `/scan-coupon` &nbsp; camera/QR — needs a web approach · **decide**
+- [ ] todo — `app/scan-coupon.tsx` → `/scan-coupon` &nbsp; no camera on web: **the owner types the coupon code**
 - [ ] ported — `app/subscribed-businesses.tsx` → `/subscribed-businesses` &nbsp; My Subscriptions (see Needs human #34)
-- [ ] todo — `app/manage-subscription.tsx` → `/manage-subscription`
+- [ ] skip — `app/manage-subscription.tsx` &nbsp; old plan screen saved only on the phone; real billing is `/billing`
 - [ ] ported — `app/saved-activity.tsx` → `/saved` &nbsp; Bookmarks (see Needs human #33)
 - [ ] ported — `app/(tabs)/profile/index.tsx` → `/profile`
 - [ ] ported — `app/user-profile.tsx` → `/user-profile` &nbsp; includes tier badge (same screen as `/profile`, see Needs human #32)
@@ -82,14 +82,14 @@ Navigation shell first (sidebar/top bar replacing the mobile bottom tabs):
 - [ ] ported — `app/my-referrals.tsx` → `/my-referrals` &nbsp; My Referrals (see Needs human #36)
 - [ ] blocked — `app/invite.tsx` → `/invite` &nbsp; the screen is 100% mock data (see Needs human #36)
 - [ ] ported — `app/invite-friends/contacts.tsx` → `/invite-friends/contacts` &nbsp; link + code to copy, and an email box that opens the visitor's email app (see Needs human #36)
-- [ ] todo — `app/referral-request.tsx` → `/referral-request`
-- [ ] todo — `app/referral-tracking.tsx` → `/referral-tracking`
-- [ ] todo — `app/personalised-request.tsx` → `/personalised-request`
-- [ ] todo — `app/new-member-onboarding.tsx` → `/onboarding`
-- [ ] todo — `app/feed-preview/user-feed.tsx` → `/feed-preview/user-feed`
-- [ ] todo — `app/feed-preview/new-user-feed.tsx` → `/feed-preview/new-user-feed`
+- [ ] skip — `app/referral-request.tsx` &nbsp; prototype on sample data; sends nothing (would need a backend feature first)
+- [ ] skip — `app/referral-tracking.tsx` &nbsp; prototype with sample codes; real list is `/my-referrals`
+- [ ] skip — `app/personalised-request.tsx` &nbsp; says "Request Submitted!" but sends nothing; fix in the app first
+- [ ] skip — `app/new-member-onboarding.tsx` &nbsp; a simulation
+- [ ] skip — `app/feed-preview/user-feed.tsx` &nbsp; only shows the community feed (sample data)
+- [ ] skip — `app/feed-preview/new-user-feed.tsx` &nbsp; only repeats the home feed, already at `/feed`
 - [ ] todo — `app/share-email.tsx` → `/share-email`
-- [ ] todo — `app/share-sms.tsx` → `/share-sms` &nbsp; web version = **email share**
+- [ ] skip — `app/share-sms.tsx` &nbsp; replaced by email share (`share-email`)
 
 Account & settings:
 
@@ -104,17 +104,17 @@ Account & settings:
 
 Set-up and profile:
 
-- [ ] todo — `app/business-registration.tsx` → `/business-registration`
+- [ ] skip — `app/business-registration.tsx` &nbsp; nothing opens it; real screen is `create-business-profile`
 - [ ] todo — `app/create-business-profile.tsx` → `/create-business-profile`
 - [ ] todo — `app/business-complete-profile.tsx` → `/business-complete-profile`
 - [ ] todo — `app/edit-business.tsx` → `/edit-business`
-- [ ] todo — `app/claim-business/[id].tsx` → `/claim-business/[id]`
-- [ ] todo — `app/touchpoints-verification.tsx` → `/verification`
+- [ ] skip — `app/claim-business/[id].tsx` &nbsp; sample data; nothing opens it
+- [ ] skip — `app/touchpoints-verification.tsx` &nbsp; based on subscription data saved only on the phone
 
 Dashboard and insights:
 
-- [ ] todo — `app/bizcom-dashboard.tsx` → `/business/dashboard` &nbsp; Stats grid, recent activity, redemptions
-- [ ] todo — `app/bizcom/[id].tsx` → `/bizcom/[id]`
+- [ ] skip — `app/bizcom-dashboard.tsx` &nbsp; sample data
+- [ ] skip — `app/bizcom/[id].tsx` &nbsp; sample data
 - [ ] todo — `app/business-analytics.tsx` → `/business/analytics`
 
 Content (offers, events, posts):
@@ -126,28 +126,28 @@ Content (offers, events, posts):
 - [ ] todo — `app/create-event.tsx` → `/events/new`
 - [ ] todo — `app/edit-event/[id].tsx` → `/events/[id]/edit`
 - [ ] todo — `app/create-post.tsx` → `/posts/new`
-- [ ] todo — `app/new-post.tsx` → `/posts/new-post`
+- [ ] skip — `app/new-post.tsx` &nbsp; sample data; real screen is `create-post`
 - [ ] todo — `app/edit-post/[id].tsx` → `/posts/[id]/edit`
-- [ ] todo — `app/edit-content-post/[id].tsx` → `/content-posts/[id]/edit`
+- [ ] skip — `app/edit-content-post/[id].tsx` &nbsp; local data only; real post editing is `edit-post`
 
 Rewards and customers:
 
 - [ ] todo — `app/reward-configuration.tsx` → `/business/rewards/configuration`
-- [ ] todo — `app/reward-settings.tsx` → `/business/rewards/settings`
-- [ ] todo — `app/simple-reward-setup.tsx` → `/business/rewards/setup`
-- [ ] todo — `app/business-rewards/[id].tsx` → `/business-rewards/[id]`
-- [ ] todo — `app/invite-customers.tsx` → `/invite-customers`
+- [ ] skip — `app/reward-settings.tsx` &nbsp; sample data; real screen is `reward-configuration`
+- [ ] skip — `app/simple-reward-setup.tsx` &nbsp; publish has no backend
+- [ ] skip — `app/business-rewards/[id].tsx` &nbsp; sample data; customers use `/rewards`
+- [ ] ported — `app/invite-customers.tsx` → `/invite-customers` &nbsp; Email / Manual / Upload tabs + sent invites; the owner sends each person's own link from the results list (no Contacts tab, no SMS on the web)
 - [ ] todo — `app/business-invite-email.tsx` → `/business-invite/email`
 - [ ] todo — `app/business-invite-sms.tsx` → `/business-invite/sms` &nbsp; web version = **email invite**
 - [ ] todo — `app/business-invite-whatsapp.tsx` → `/business-invite/whatsapp` &nbsp; web version = **email invite**
 - [ ] todo — `app/business-qr/[id].tsx` → `/business-qr/[id]`
 - [ ] todo — `app/business-members.tsx` → `/business/members`
-- [ ] todo — `app/business-admin-transfer.tsx` → `/business/admin-transfer`
-- [ ] todo — `app/business-inbox.tsx` → `/business/inbox`
+- [ ] skip — `app/business-admin-transfer.tsx` &nbsp; sample data; nothing opens it
+- [ ] skip — `app/business-inbox.tsx` &nbsp; no data source; real chat is `/messages`
 
 Billing:
 
-- [ ] todo — `app/subscription-plans.tsx` → `/billing/plans`
+- [ ] skip — `app/subscription-plans.tsx` &nbsp; part of the same old plan screens; real billing is `/billing`
 - [ ] todo — `app/billing-settings.tsx` → `/billing`
 - [ ] todo — `app/business-start-trial.tsx` → `/billing/start-trial`
 - [ ] todo — `app/checkout-success.tsx` → `/checkout/success`
@@ -155,16 +155,16 @@ Billing:
 
 ## Phase 4 — Messaging
 
-- [ ] todo — `app/(tabs)/messages/index.tsx` → `/messages`
-- [ ] todo — `app/chat/[id].tsx` → `/chat/[id]` &nbsp; real-time (socket.io) — new package likely · **Needs human #3**
-- [ ] todo — `app/chat-thread/[id].tsx` → `/chat-thread/[id]`
-- [ ] todo — `app/chat-detail/[id].tsx` → `/chat-detail/[id]`
-- [ ] todo — `app/referral-chat/[id].tsx` → `/referral-chat/[id]`
+- [ ] ported — `app/(tabs)/messages/index.tsx` → `/messages` &nbsp; list + open chat on one page
+- [ ] skip — `app/chat/[id].tsx` &nbsp; the app screen runs on sample data; real chat is `/messages`
+- [ ] skip — `app/chat-thread/[id].tsx` &nbsp; sample data in the app
+- [ ] ported — `app/chat-detail/[id].tsx` → `/messages?type=business|friend&to=<profileId>`
+- [ ] ported — `app/referral-chat/[id].tsx` &nbsp; only redirects to chat-detail in the app; covered by `/messages`
 
 ## Phase 5 — Admin & AI tools
 
-- [ ] todo — `app/admin-login.tsx` → `/admin/login`
-- [ ] todo — `app/admin-dashboard.tsx` → `/admin`
+- [ ] skip — `app/admin-login.tsx` &nbsp; password is written into the app code; do not port
+- [ ] skip — `app/admin-dashboard.tsx` &nbsp; sample data
 - [ ] todo — `app/ai-studio.tsx` → `/ai-studio`
 - [ ] todo — `app/ai-studio-history.tsx` → `/ai-studio/history`
 
@@ -186,9 +186,10 @@ Billing:
 2. **Native-only features — DECIDED:** on the web, anything that reads phone contacts or opens
    SMS / WhatsApp becomes an **email invite** (type an email address, the backend sends the
    invitation; reuse the flows behind `business-invite-email` and `share-email`).
-   Still open: `scan-coupon` (camera) — suggested web version is typing the coupon code.
-3. **Chat real-time:** the backend runs a socket.io server, so the web needs `socket.io-client`
-   (one new package). Awaiting your approval before the chat screens.
+   `scan-coupon` (camera) — DECIDED: on the web the owner types the coupon code (no camera).
+3. **Chat — DONE (2026-12-11):** `socket.io-client` added; two-way live chat tested on the cloud
+   backend with test accounts. Check before deploying: with more than one backend instance, socket.io
+   needs a shared adapter (e.g. Redis) or live messages can be missed (affects the mobile app too).
 4. **Deployment — DECIDED:** done manually by you. The agent never deploys. (Remember
    `WEB_ORIGINS` on the production backend must include the website's origin.)
 5. **Home page "Log In" link:** like the app, `/` only offers Log In on the last intro slide (the old
@@ -200,14 +201,19 @@ Billing:
    the web does not have yet. Confirm or give new wording.
 7. **Google and OTP sign-in — DECIDED:** neither on the web (both removed from `/sign-in`; leave them
    off the sign-up screens too). The `otp-request` / `otp-verify` items are `skip`.
-8. **Sign-in does not apply pending invite / referral / QR / share links on the web:** the app's
-   `useSignIn` does this after login. The web has no way to capture those links yet (see #1) and
-   always goes to `/dashboard`.
+8. **Invite / share links on sign-in — DONE for customer invites, app referrals and offer / event /
+   post shares (2026-12-14):** the website reads `?invite=CODE` on `/sign-in` and `/sign-up`
+   (`lib/pendingInvite.ts`), remembers it, and after signing in joins the business (welcome points)
+   and opens the right page. **Not handled yet:** business-to-business invites, "scan to subscribe" QR
+   links and subscriber referrals (ignored). **Needs you:** set `WEB_APP_URL` (e.g.
+   `https://www.touchpoint-app.com`) on the backend, so the backend's `/s/:code` page shows
+   "Continue on the web"; without it web visitors cannot reach `?invite=`.
 9. **Sign-up has no "detect my location" button on the web:** the app's map-pin button turns the
    phone's position into a city name. In a browser that needs a geocoding service, and the backend
    has none. People type their city. Decide whether to add one.
-10. **Sign-up does not apply pending invite / referral / QR / share links on the web** (same cause
-    as #8): only a referral code typed into the form is sent. There is no welcome-points step.
+10. **Sign-up with an invite / share link — DONE (2026-12-14), see #8.** The form sends the right
+    code (`customer_invite_code`, `referral_code` or `share_referral_code`), then joins the business and
+    shows the welcome-points message.
 11. **Mobile bug found while porting (not fixed):** `hooks/useSignUp.ts` does not require a number
     in the password, but the backend does, so the app lets such a password through and then shows the
     server's error. The web form requires the number.

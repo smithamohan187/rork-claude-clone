@@ -52,6 +52,9 @@ export interface SignUpPayload {
   location?: string;
   interests?: string[]; // category ids
   referral_code?: string;
+  // Set when the visitor came from an invite / share link (see lib/pendingInvite.ts).
+  customer_invite_code?: string;
+  share_referral_code?: string;
 }
 
 // Creates a personal account, keeps the access token in memory, and returns the session.

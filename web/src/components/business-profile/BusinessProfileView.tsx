@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Building2, Check, Gift, Heart, Loader2, Lock, Share2, Tag, Trophy, Users, Zap } from "lucide-react";
+import { ArrowLeft, Building2, Check, Gift, Heart, Loader2, Lock, Share2, Tag, Trophy, Users, Zap, MessageCircle, UserPlus } from "lucide-react";
 import { useBusinessProfile } from "@/hooks/useBusinessProfile";
 import { useBusinessContent } from "@/hooks/useBusinessContent";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -24,7 +24,7 @@ const TABS: { key: TabKey; label: string }[] = [
 
 // Business profile (web version of app/business-profile/[id].tsx): cover and header on top, then
 // the tabs and reviews in the main column and the facts, subscribe button and rewards at the side.
-// Editing, the owner tools, chat and sharing are not on the web yet (see PORTING.md).
+// Editing, the owner tools, and sharing are not on the web yet (see PORTING.md).
 // Address options (same names as the app): ?subscribe=1 shows the "Subscribe" banner, and
 // ?welcomePoints=50 shows the "You're now a member" message.
 export function BusinessProfileView({ id }: { id: string }) {
@@ -173,9 +173,17 @@ export function BusinessProfileView({ id }: { id: string }) {
             </dl>
 
             {isOwner ? (
-              <p className="mt-4 rounded-xl bg-input-fill p-3 text-[13px] text-muted-foreground">
-                This is your business. Editing, offers, events, posts and members are managed in the TouchPoints app for now.
-              </p>
+              <div className="mt-4 flex flex-col gap-3">
+                <Link
+                  href="/invite-customers"
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-dark px-6 text-[15px] font-bold text-white outline-none transition hover:bg-brand-dark/90 focus-visible:ring-4 focus-visible:ring-primary/40"
+                >
+                  <UserPlus size={16} aria-hidden /> Invite Customers
+                </Link>
+                <p className="rounded-xl bg-input-fill p-3 text-[13px] text-muted-foreground">
+                  This is your business. Editing, offers, events, posts and members are managed in the TouchPoints app for now.
+                </p>
+              </div>
             ) : (
               <div className="mt-4 flex flex-col gap-2">
                 {sub.statusLoading ? (
@@ -185,6 +193,12 @@ export function BusinessProfileView({ id }: { id: string }) {
                     <p className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-light-green px-5 text-[15px] font-bold text-brand-dark">
                       <Check size={16} aria-hidden /> Subscribed
                     </p>
+                    <Link
+                      href={`/messages?type=business&to=${encodeURIComponent(business.profile_id)}`}
+                      className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-dark px-6 text-[15px] font-bold text-white outline-none transition hover:bg-brand-dark/90 focus-visible:ring-4 focus-visible:ring-primary/40"
+                    >
+                      <MessageCircle size={16} aria-hidden /> Message
+                    </Link>
                     <button
                       type="button"
                       onClick={sub.unsubscribe}

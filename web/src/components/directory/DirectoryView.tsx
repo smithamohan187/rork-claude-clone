@@ -8,6 +8,7 @@ import { useBusinessDirectory } from "@/hooks/useBusinessDirectory";
 import { BusinessCard } from "./BusinessCard";
 import { CategoryIcon } from "./CategoryIcon";
 import { DirectorySkeleton } from "./DirectorySkeleton";
+import { InviteBusinessBanner } from "./InviteBusinessBanner";
 
 // Builds the address for a search + category pair, e.g. /businesses?q=cafe&category=Food%20%26%20Dining
 function directoryUrl(search: string, category: string): string {
@@ -117,6 +118,8 @@ export function DirectoryView({ search, category }: { search: string; category: 
           </form>
         </div>
       </section>
+
+      <InviteBusinessBanner />
 
       <main className="mx-auto grid w-full max-w-[1200px] flex-1 grid-cols-1 gap-6 px-4 py-6 md:px-6 md:py-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
         {/* Category filter: a scrolling row of chips on phones, a wrapped row on tablets, a side list on desktop. */}
