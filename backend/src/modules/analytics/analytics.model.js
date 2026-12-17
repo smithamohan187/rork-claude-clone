@@ -37,11 +37,12 @@ async function getSummaryCounts(businessId, startDate, endDate) {
 
 async function getRedemptionTrend(businessId, startDate, endDate) {
   const { rows } = await query(
-    `SELECT DATE(used_at) AS day, COUNT(*)::int AS count
+    // The day is a UTC calendar day as plain text ('YYYY-MM-DD'), the same key the service builds for each chart day.
+    `SELECT to_char((used_at AT TIME ZONE 'UTC')::date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
      FROM coupons
      WHERE business_id = $1 AND status = 'used' AND used_at >= $2 AND used_at < $3
-     GROUP BY DATE(used_at)
-     ORDER BY day`,
+     GROUP BY 1
+     ORDER BY 1`,
     [businessId, startDate, endDate]
   );
   return rows;
@@ -49,11 +50,11 @@ async function getRedemptionTrend(businessId, startDate, endDate) {
 
 async function getSubscriberGrowth(businessId, startDate, endDate) {
   const { rows } = await query(
-    `SELECT DATE(subscribed_at) AS day, COUNT(*)::int AS count
+    `SELECT to_char((subscribed_at AT TIME ZONE 'UTC')::date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
      FROM subscriptions
      WHERE business_id = $1 AND subscribed_at >= $2 AND subscribed_at < $3
-     GROUP BY DATE(subscribed_at)
-     ORDER BY day`,
+     GROUP BY 1
+     ORDER BY 1`,
     [businessId, startDate, endDate]
   );
   return rows;

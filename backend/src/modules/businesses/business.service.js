@@ -21,6 +21,7 @@ const { getClient } = require('../../config/database');
 const marketplaceService = require('../marketplace/marketplace.service');
 const billingService = require('../billing/billing.service');
 const { SHARE_BASE_URL } = require('../../config/shareUrl');
+const { WEB_APP_URL } = require('../../config/appDownloadLinks');
 
 function slugify(name) {
   const base = name
@@ -288,11 +289,17 @@ const DEFAULT_SCAN_OG = {
   image_url: '',
 };
 
-function buildScanPreviewHtml({ title, description, image_url, url }) {
+function buildScanPreviewHtml({ title, description, image_url, url, businessId }) {
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(truncate(description, 200));
   const safeUrl = escapeHtml(url);
   const imageTag = image_url ? `<meta property="og:image" content="${escapeHtml(image_url)}">\n` : '';
+  // Optional web route (only when WEB_APP_URL is configured, and only for a real business id): the
+  // website's sign-up / sign-in read ?scan=<businessId> and subscribe the visitor after they sign in.
+  const webLinks =
+    WEB_APP_URL && businessId
+      ? `<p><a href="${escapeHtml(`${WEB_APP_URL}/sign-up?scan=${encodeURIComponent(businessId)}`)}">Continue on the web</a> · <a href="${escapeHtml(`${WEB_APP_URL}/sign-in?scan=${encodeURIComponent(businessId)}`)}">Already have an account? Sign in</a></p>`
+      : '';
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -308,6 +315,7 @@ ${imageTag}<meta name="description" content="${safeDescription}">
 <h1>${safeTitle}</h1>
 <p>${safeDescription}</p>
 <p>Open this in the TouchPoints app to see more, or subscribe to earn rewards.</p>
+${webLinks}
 </body>
 </html>`;
 }
@@ -329,6 +337,7 @@ async function renderBusinessScanPageHtml(businessId, requestOrigin) {
     description: business.description || DEFAULT_SCAN_OG.description,
     image_url: resolveAbsoluteImageUrl(business.logo_url, requestOrigin),
     url,
+    businessId: business.id,
   });
 }
 
