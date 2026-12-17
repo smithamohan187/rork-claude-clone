@@ -6,6 +6,8 @@ export interface SessionProfile {
   profile_type: "personal" | "business";
   display_name: string;
   avatar_url: string | null;
+  // A business profile's real picture is its logo.
+  logo_url?: string | null;
 }
 
 export interface SessionUser {
@@ -108,4 +110,10 @@ export async function resetPassword(payload: ResetPasswordPayload): Promise<void
   if (!result.success) {
     throw new Error(result.error ?? "We could not reset your password. Please try again.");
   }
+}
+
+// Makes another of the account's profiles (personal or business) the active one. The server remembers it.
+export async function switchActiveProfile(profileId: string): Promise<void> {
+  const result = await apiClient.post("/auth/switch-profile", { profile_id: profileId });
+  if (!result.success) throw new Error(result.error ?? "Could not switch profile");
 }

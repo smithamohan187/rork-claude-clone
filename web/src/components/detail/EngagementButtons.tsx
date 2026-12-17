@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Heart, Loader2, MessageCircle } from "lucide-react";
+import { Bookmark, Heart, Loader2, MessageCircle, Share2 } from "lucide-react";
 
 const BUTTON =
   "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-[14px] font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60";
@@ -73,6 +73,16 @@ export function SaveButton({ saved, busy, onToggle }: { saved: boolean; busy?: b
     >
       {busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Bookmark size={18} fill={saved ? "currentColor" : "none"} aria-hidden />}
       {saved ? "Saved" : "Save"}
+    </button>
+  );
+}
+
+// Opens the Share window.
+export function ShareButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className={`${BUTTON} border-hairline bg-white text-muted-foreground hover:bg-input-fill`}>
+      <Share2 size={18} aria-hidden />
+      Share
     </button>
   );
 }

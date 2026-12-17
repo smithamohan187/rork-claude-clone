@@ -5,6 +5,7 @@ import { AUTH_TEXT_LINK, AuthChecking, PasswordToggle } from "./AuthControls";
 import { AuthField } from "./AuthField";
 import { AuthSelect } from "./AuthSelect";
 import { AuthShell } from "./AuthShell";
+import { InviteNotice } from "./InviteNotice";
 import { FieldLabel, FormError, FormSection, SignUpFooter } from "./FormParts";
 import { PasswordStrength } from "./PasswordStrength";
 
@@ -38,6 +39,7 @@ export function BusinessSignUpForm() {
         Just the basics for now — you can finish the rest from your dashboard.
       </p>
       <div aria-hidden className="mt-3 mb-5 h-1 w-9 rounded-full bg-primary" />
+      <InviteNotice page="business-sign-up" />
 
       {!showForm ? (
         <AuthChecking />

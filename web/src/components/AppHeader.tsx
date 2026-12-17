@@ -8,8 +8,8 @@ import { Bell, Compass, Gift, Home, LayoutDashboard, LogOut, Menu, MessageSquare
 import { useAuth } from "@/hooks/useAuth";
 import { useUnreadMessagesCount } from "@/hooks/useConversations";
 import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
-import { resolveMediaUrl } from "@/lib/api/client";
 import { markDeliberateSignOut } from "@/components/RequireAuth";
+import { AccountMenu, SwitchProfileList } from "@/components/ProfileSwitcher";
 
 interface NavItem {
   href: string;
@@ -71,7 +71,6 @@ export function AppHeader() {
 
   const items = navItemsFor(user?.profile_type === "business");
   const homeHref = items[0].href;
-  const avatar = resolveMediaUrl(user?.avatar_url);
 
   // Escape closes the phone menu.
   useEffect(() => {
@@ -176,30 +175,7 @@ export function AppHeader() {
 
         {/* Account: name and Sign out (desktop and tablet). */}
         <div className="hidden items-center gap-3 md:flex">
-          {user ? (
-            <Link
-              href="/profile"
-              aria-label="Settings"
-              aria-current={isActive(pathname, PROFILE_ITEM) ? "page" : undefined}
-              title={user.display_name}
-              className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              {avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element -- backend-hosted image, host not configured for next/image yet
-                <img src={avatar} alt="" className="size-9 rounded-full object-cover" />
-              ) : (
-                <span
-                  aria-hidden
-                  className="flex size-9 items-center justify-center rounded-full bg-light-green text-[15px] font-bold text-brand-dark"
-                >
-                  {user.display_name.trim().charAt(0).toUpperCase() || "?"}
-                </span>
-              )}
-              <span className="hidden max-w-[160px] truncate text-[14px] font-semibold text-foreground xl:inline">
-                {user.display_name}
-              </span>
-            </Link>
-          ) : null}
+          {user ? <AccountMenu current={isActive(pathname, PROFILE_ITEM)} /> : null}
           <button
             type="button"
             onClick={handleSignOut}
@@ -249,6 +225,7 @@ export function AppHeader() {
                   Signed in as <span className="font-semibold text-foreground">{user.display_name}</span>
                 </p>
               ) : null}
+              <SwitchProfileList />
               <button
                 type="button"
                 onClick={handleSignOut}

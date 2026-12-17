@@ -162,8 +162,8 @@ export function InviteFriendsView() {
           <ArrowLeft size={20} aria-hidden />
         </Link>
         <div className="min-w-[11rem] flex-1">
-          <h1 className="text-[26px] font-bold tracking-[-0.5px] text-foreground md:text-[30px]">Invite Friends</h1>
-          <p className="text-[13px] text-muted-foreground">Bring your friends to TouchPoint</p>
+          <h1 className="text-[26px] font-bold tracking-[-0.5px] text-foreground md:text-[30px]">Invite Friends to TouchPoint</h1>
+          <p className="text-[13px] text-muted-foreground">Share your link or code, or send an email invitation</p>
         </div>
         <Link
           href="/my-referrals"

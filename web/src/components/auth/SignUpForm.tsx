@@ -35,7 +35,7 @@ export function SignUpForm() {
     >
       <h1 className="text-[26px] leading-8 font-bold tracking-[-0.4px]">Create your account</h1>
       <div aria-hidden className="mt-2.5 mb-5 h-1 w-9 rounded-full bg-primary" />
-      <InviteNotice />
+      <InviteNotice page="sign-up" />
 
       {!showForm ? (
         <AuthChecking />

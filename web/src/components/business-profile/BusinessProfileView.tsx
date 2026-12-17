@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Building2, Check, Gift, Heart, Loader2, Lock, Share2, Tag, Trophy, Users, Zap, MessageCircle, UserPlus } from "lucide-react";
+import { ArrowLeft, Building2, Check, Gift, Heart, Loader2, Lock, Share2, Tag, Trophy, Users, Zap, MessageCircle, QrCode, UserPlus } from "lucide-react";
 import { useBusinessProfile } from "@/hooks/useBusinessProfile";
 import { useBusinessContent } from "@/hooks/useBusinessContent";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -179,6 +179,12 @@ export function BusinessProfileView({ id }: { id: string }) {
                   className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-dark px-6 text-[15px] font-bold text-white outline-none transition hover:bg-brand-dark/90 focus-visible:ring-4 focus-visible:ring-primary/40"
                 >
                   <UserPlus size={16} aria-hidden /> Invite Customers
+                </Link>
+                <Link
+                  href={`/business-qr/${business.id}`}
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-brand-dark/40 bg-white px-6 text-[15px] font-bold text-brand-dark outline-none transition hover:bg-light-green focus-visible:ring-4 focus-visible:ring-primary/40"
+                >
+                  <QrCode size={16} aria-hidden /> My QR Code
                 </Link>
                 <p className="rounded-xl bg-input-fill p-3 text-[13px] text-muted-foreground">
                   This is your business. Editing, offers, events, posts and members are managed in the TouchPoints app for now.

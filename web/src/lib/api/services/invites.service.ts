@@ -104,3 +104,17 @@ export async function resolvePendingInvite(code: string): Promise<ResolvePending
   if (!result.success || !result.data) throw new Error(result.error ?? "Could not join the business");
   return result.data;
 }
+
+export interface ScanSubscribeResult {
+  alreadySubscribed: boolean;
+  isOwner: boolean;
+  business: { id: string; name: string };
+  welcomePoints: number;
+}
+
+// A business's "scan to subscribe" QR link, after signing in: subscribes (once) and credits any welcome points.
+export async function scanSubscribeToBusiness(businessId: string): Promise<ScanSubscribeResult> {
+  const result = await apiClient.post<ScanSubscribeResult>("/subscriptions/scan-subscribe", { business_id: businessId });
+  if (!result.success || !result.data) throw new Error(result.error ?? "Could not subscribe");
+  return result.data;
+}

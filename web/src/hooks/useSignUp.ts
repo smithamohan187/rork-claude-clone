@@ -85,6 +85,14 @@ export function useSignUp() {
   const interests = useWatch({ control, name: "interests" });
 
   // Already had a valid session? Leave this page.
+  // Someone invited to register a BUSINESS is sent to the business sign-up (the code travels along).
+  useEffect(() => {
+    if (authLoading || isAuthenticated) return;
+    captureInviteFromUrl().then((invite) => {
+      if (invite?.content_type === "business_invite") router.replace(`/business-sign-up?invite=${encodeURIComponent(invite.code)}`);
+    });
+  }, [authLoading, isAuthenticated, router]);
+
   // A signed-in visitor who followed an invite link joins straight away.
   useEffect(() => {
     if (authLoading || !isAuthenticated || holdRedirect) return;

@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bookmark, Calendar, Clock, Flame, Heart, MessageCircle, Play } from "lucide-react";
+import { Bookmark, Calendar, Clock, Flame, Heart, MessageCircle, Play, Share2 } from "lucide-react";
 import type { FeedItem } from "@/lib/api/services/feed.service";
 import { useFeedCard } from "@/hooks/useFeedCard";
 import { Avatar } from "@/components/detail/Avatar";
 import { CommentsSection } from "@/components/detail/CommentsSection";
 import { LikersDialog } from "@/components/detail/LikersDialog";
+import { ShareDialog } from "@/components/share/ShareDialog";
 import { formatDate, formatTime, relativeDate } from "@/components/business-profile/format";
 import { formatEventPrice, formatMoney, getCountdown } from "@/lib/contentFormat";
 
@@ -46,6 +47,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
   const [likersOpen, setLikersOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const href = `/${DETAIL_PATH[item.item_type]}/${item.item_id}`;
   const countdown = item.item_type === "offer" ? getCountdown(item.relevant_date) : null;
   const hasPrices = item.item_type === "offer" && item.original_price != null && Number(item.original_price) > 0;
@@ -97,6 +99,9 @@ export function FeedCard({ item }: { item: FeedItem }) {
           className={`${ICON_BTN} text-foreground`}
         >
           <MessageCircle size={24} aria-hidden />
+        </button>
+        <button type="button" onClick={() => setShareOpen(true)} aria-label="Share" className={`${ICON_BTN} text-foreground`}>
+          <Share2 size={24} aria-hidden />
         </button>
         <button
           type="button"
@@ -192,6 +197,10 @@ export function FeedCard({ item }: { item: FeedItem }) {
         </div>
       ) : null}
 
+      <ShareDialog
+        target={shareOpen ? { contentType: item.item_type, contentId: item.item_id, businessId: item.business_id, authorName: item.business_name } : null}
+        onClose={() => setShareOpen(false)}
+      />
       <LikersDialog open={likersOpen} onClose={() => setLikersOpen(false)} contentType={item.item_type} contentId={item.item_id} count={card.like_count} />
     </li>
   );

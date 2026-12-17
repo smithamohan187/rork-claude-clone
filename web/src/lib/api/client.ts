@@ -36,6 +36,10 @@ type RequestOptions = {
   query?: Record<string, string | number | boolean | undefined | null>;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  // Milliseconds; only for slow calls such as video uploads (the default is 15 seconds).
+  timeout?: number;
+  // A request body for DELETE (the only call that needs one is removing a member).
+  body?: unknown;
 };
 
 // ── Axios instance ───────────────────────────────────────────────────────────
@@ -125,6 +129,7 @@ export async function apiRequest<T>(
       params: options.query,
       headers: options.headers,
       signal: options.signal,
+      timeout: options.timeout,
     });
     const payload = (res.data as { data?: T })?.data ?? (res.data as T);
     return { success: true, data: payload, error: null };
@@ -142,7 +147,7 @@ export const apiClient = {
   post: <T>(path: string, body?: unknown, opts?: RequestOptions) => apiRequest<T>("POST", path, body, opts),
   patch: <T>(path: string, body?: unknown, opts?: RequestOptions) => apiRequest<T>("PATCH", path, body, opts),
   put: <T>(path: string, body?: unknown, opts?: RequestOptions) => apiRequest<T>("PUT", path, body, opts),
-  delete: <T>(path: string, opts?: RequestOptions) => apiRequest<T>("DELETE", path, undefined, opts),
+  delete: <T>(path: string, opts?: RequestOptions) => apiRequest<T>("DELETE", path, opts?.body, opts),
 };
 
 // Image URLs from the backend are relative (e.g. /uploads/x.jpg) — make them absolute.

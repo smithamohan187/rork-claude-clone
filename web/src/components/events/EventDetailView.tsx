@@ -15,6 +15,7 @@ import { CommentsSection } from "@/components/detail/CommentsSection";
 import { BackButton, DetailHero, DetailNotAvailable, DetailShell, DetailSkeleton } from "@/components/detail/DetailParts";
 import { CommentCountButton, LikeButton, SaveButton } from "@/components/detail/EngagementButtons";
 import { LikersDialog } from "@/components/detail/LikersDialog";
+import { ShareDialog } from "@/components/share/ShareDialog";
 import { formatEventPrice, formatLongDay } from "@/lib/contentFormat";
 
 const STATUS_STYLE: Record<string, string> = {
@@ -25,7 +26,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 // Event page (web version of app/view-event.tsx): the picture and details on the left, the business,
 // date, place and Subscribe on the right (under the details on phones), then likes and comments.
-// Not on the web yet: a map for the address and the share link domain (see PORTING.md).
+// Not on the web yet: a map for the address (see PORTING.md).
 export function EventDetailView({ id }: { id: string }) {
   const { event, itemKey, isLoading, errorMessage, retry } = useEvent(id);
   const { business } = useBusinessSummary(event?.business_id);
@@ -33,7 +34,7 @@ export function EventDetailView({ id }: { id: string }) {
   const like = useLike("event", id, itemKey);
   const save = useSaveToggle(itemKey, () => toggleSaveEvent(id));
   const [likersOpen, setLikersOpen] = useState(false);
-  const [shareNote, setShareNote] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   if (isLoading) return <DetailSkeleton />;
 
@@ -53,30 +54,6 @@ export function EventDetailView({ id }: { id: string }) {
   }
 
   const status = event.effective_status;
-
-  // Shares the event as text (the app shares the same sentence): the browser's share sheet when there is one, else copies it.
-  async function shareEvent() {
-    if (!event) return;
-    const loc = event.location ? ` at ${event.location}` : "";
-    const biz = business ? ` by ${business.name}` : "";
-    const text = `${event.title}${biz} on ${formatLongDay(event.starts_at)} at ${formatTime(event.starts_at)}${loc}. Check it out on TouchPoints!`;
-    if (typeof navigator.share === "function" && navigator.canShare?.({ text })) {
-      try {
-        await navigator.share({ text });
-        setShareNote("Event shared!");
-        return;
-      } catch (err) {
-        // Closing the share sheet is not an error; any other problem falls back to copying.
-        if (err instanceof DOMException && err.name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      setShareNote("Event details copied to the clipboard.");
-    } catch {
-      setShareNote("Could not share this event. Please try again.");
-    }
-  }
 
   return (
     <DetailShell>
@@ -184,17 +161,12 @@ export function EventDetailView({ id }: { id: string }) {
             <div className="mt-4 border-t border-hairline pt-4">
               <button
                 type="button"
-                onClick={shareEvent}
+                onClick={() => setShareOpen(true)}
                 className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-brand-dark bg-white px-6 text-[15px] font-bold text-brand-dark outline-none transition hover:bg-light-green focus-visible:ring-4 focus-visible:ring-primary/40"
               >
                 <Share2 size={16} aria-hidden />
                 Share Event
               </button>
-              {shareNote ? (
-                <p role="status" className="mt-2 text-center text-[13px] text-muted-foreground">
-                  {shareNote}
-                </p>
-              ) : null}
             </div>
           </Panel>
         </aside>
@@ -243,6 +215,10 @@ export function EventDetailView({ id }: { id: string }) {
         </div>
       </div>
 
+      <ShareDialog
+        target={shareOpen ? { contentType: "event", contentId: id, businessId: event.business_id, authorName: business?.name ?? "" } : null}
+        onClose={() => setShareOpen(false)}
+      />
       <LikersDialog open={likersOpen} onClose={() => setLikersOpen(false)} contentType="event" contentId={id} count={event.like_count} />
     </DetailShell>
   );

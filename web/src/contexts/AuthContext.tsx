@@ -13,6 +13,8 @@ interface AuthContextValue {
   signIn: (payload: SignInPayload) => Promise<void>;
   signUp: (payload: SignUpPayload) => Promise<void>;
   refreshSession: () => Promise<void>;
+  // Switches between the personal and the business profile, then re-reads the session.
+  switchProfile: (profileId: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -59,6 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await authService.getSession());
   }, []);
 
+  const switchProfile = useCallback(async (profileId: string) => {
+    await authService.switchActiveProfile(profileId);
+    setUser(await authService.getSession());
+  }, []);
+
   const signOut = useCallback(async () => {
     try {
       await authService.signOut();
@@ -70,8 +77,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, authLoading, isAuthenticated: user !== null, signIn, signUp, refreshSession, signOut }),
-    [user, authLoading, signIn, signUp, refreshSession, signOut],
+    () => ({ user, authLoading, isAuthenticated: user !== null, signIn, signUp, refreshSession, switchProfile, signOut }),
+    [user, authLoading, signIn, signUp, refreshSession, switchProfile, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { queueWelcomeToast } from "@/lib/welcomeToast";
 import { useBusinessCategories } from "@/hooks/useCategories";
 import { completeOnboarding, registerBusiness } from "@/lib/api/services/business.service";
+import { businessInviteCode, captureInviteFromUrl, clearPendingInvite } from "@/lib/pendingInvite";
 import { checkedString, computeStrength, EMAIL_PATTERN, passwordProblem, toSignUpMessage } from "@/lib/authRules";
 
 // What is wrong with the business name, or null if it is fine. The name is also sent as the
@@ -139,12 +140,16 @@ export function useBusinessSignUp() {
 
     // Step two: the business itself, then mark its setup as done. Both are safe to repeat.
     try {
+      // An "invite a business" link (if any): the backend makes the inviter a member of this business.
+      const inviteCode = businessInviteCode(await captureInviteFromUrl());
       const business = await registerBusiness({
         business_name: values.businessName,
         category_id: values.categoryId,
         business_type: "goodwill",
         inhouse_referral: false,
+        invite_code: inviteCode,
       });
+      if (inviteCode) clearPendingInvite();
       await completeOnboarding(business.id);
     } catch (err) {
       setSubmitError(

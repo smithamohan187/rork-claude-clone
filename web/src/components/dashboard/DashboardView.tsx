@@ -6,11 +6,13 @@ import { useAuth } from "@/hooks/useAuth";
 import { resolveMediaUrl } from "@/lib/api/client";
 import { takeWelcomeToast } from "@/lib/welcomeToast";
 import { SuccessNotice } from "@/components/auth/FormParts";
+import { BusinessDashboardView } from "./BusinessDashboardView";
 
 // How long the welcome toast stays up.
 const TOAST_MS = 4000;
 
-// Placeholder signed-in dashboard content — proves auth end to end. Real dashboards come next.
+// The signed-in home at /dashboard: the business dashboard for a business profile; a personal profile only
+// sees a short welcome here before it is sent to the feed.
 export function DashboardView() {
   const { user, authLoading } = useAuth();
   const router = useRouter();
@@ -45,6 +47,9 @@ export function DashboardView() {
   if (authLoading || !user) {
     return <main className="flex flex-1 items-center justify-center text-muted-foreground">Loading…</main>;
   }
+
+  // A business account: the real dashboard (a personal profile is sent to the feed above).
+  if (user.profile_type === "business") return <BusinessDashboardView toast={toast} />;
 
   const avatar = resolveMediaUrl(user.avatar_url);
 

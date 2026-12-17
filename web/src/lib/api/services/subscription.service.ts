@@ -58,6 +58,9 @@ export interface BusinessMember {
   profile_id: string;
   display_name: string;
   avatar_url: string | null;
+  city?: string | null;
+  subscribed_at?: string;
+  current_balance?: number | null;
 }
 
 // The subscribers of the signed-in business (business accounts only).
@@ -65,4 +68,10 @@ export async function fetchMyBusinessMembers(): Promise<BusinessMember[]> {
   const result = await apiClient.get<BusinessMember[]>("/subscriptions/members");
   if (!result.success) throw new Error(result.error ?? "Could not load your members");
   return (result.data ?? []).map((m) => ({ ...m, avatar_url: resolveMediaUrl(m.avatar_url) }));
+}
+
+// Removes a subscriber from the signed-in business (they can subscribe again any time).
+export async function removeMyBusinessMember(memberProfileId: string): Promise<void> {
+  const result = await apiClient.delete("/subscriptions/members", { body: { member_profile_id: memberProfileId } });
+  if (!result.success) throw new Error(result.error ?? "Could not remove this member");
 }

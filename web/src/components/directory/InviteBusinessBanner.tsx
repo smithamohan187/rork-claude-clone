@@ -5,19 +5,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import Link from "next/link";
 import { Mail, Store, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchBusinessInviteCode } from "@/lib/api/services/businessInvite.service";
 import { CopyCodeButton } from "@/components/coupons/CopyCodeButton";
 import { SectionError, SectionLoading } from "@/components/business-profile/parts";
 import { toPlainMessage } from "@/lib/errors";
-
-// Same words as the app's email invitation (app/business-invite-email.tsx).
-const SUBJECT = "Join me on TouchPoint — Grow your business with loyal customers";
-const message = (url: string) =>
-  "Hi there,\n\nI'd like to invite you to join TouchPoint — a platform that helps businesses connect with customers " +
-  "through offers, events, and a rewards system.\n\nLooking forward to seeing your business on the platform!" +
-  `\n\nCreate your free business profile here:\n${url}`;
+import { INVITE_BODY, INVITE_SUBJECT, inviteMessage } from "@/lib/businessInviteMessage";
 
 const schema = z.object({
   email: z.string().trim().min(1, "Enter the business's email address").pipe(z.email("Enter a valid email address")),
@@ -44,7 +39,7 @@ export function InviteBusinessBanner() {
   const sendEmail = form.handleSubmit(({ email }) => {
     if (!invite.data) return;
     window.location.assign(
-      `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(message(invite.data.url))}`,
+      `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(INVITE_SUBJECT)}&body=${encodeURIComponent(inviteMessage(INVITE_BODY, invite.data.url))}`,
     );
   });
 
@@ -122,6 +117,9 @@ export function InviteBusinessBanner() {
                   <Mail size={16} aria-hidden />
                   Open in my email app
                 </button>
+                <Link href="/business-invite/email" onClick={() => dialog.current?.close()} className="mt-1 text-center text-[13px] font-semibold text-brand-dark underline-offset-2 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-primary/40">
+                  Invite several businesses by email
+                </Link>
               </form>
             </>
           ) : invite.isError ? (

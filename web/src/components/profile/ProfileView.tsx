@@ -27,6 +27,7 @@ import {
   Users2,
   type LucideIcon, UserPlus } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { SwitchProfileList } from "@/components/ProfileSwitcher";
 import { useMyProfile } from "@/hooks/useMyProfile";
 import { useRewardTier } from "@/hooks/useRewardTier";
 import { useBusinessAccountStats } from "@/hooks/useBusinessAccountStats";
@@ -115,11 +116,11 @@ export function ProfileView({ pushed = false }: { pushed?: boolean }) {
   // Settings list: the same entries and order as the app. Pages the website does not have yet are "Coming soon".
   const settings: MenuEntry[] = isBusiness
     ? [
-        entry("Edit Business Profile", "Update your business info in one place", UserPen, "#1A5C35", { comingSoon: true }),
-        entry("Analytics & Reports", "View performance and customer insights", BarChart3, "#EC4899", { comingSoon: true }),
-        entry("Reward Configuration", "Set up tiers, rewards and points", Gift, "#1A5C35", { comingSoon: true }),
-        entry("Scan Customer Coupon", "Redeem customer rewards in-store", QrCode, "#10B981", { comingSoon: true }),
-        entry("Plan & Billing", "View and change your subscription plan", CreditCard, "#22C55E", { comingSoon: true }),
+        entry("Edit Business Profile", "Update your business info in one place", UserPen, "#1A5C35", { href: "/edit-business" }),
+        entry("Analytics & Reports", "View performance and customer insights", BarChart3, "#EC4899", { href: "/business/analytics" }),
+        entry("Reward Configuration", "Set up tiers, rewards and points", Gift, "#1A5C35", { href: "/business/rewards/configuration" }),
+        entry("Scan Customer Coupon", "Redeem customer rewards in-store", QrCode, "#10B981", { href: "/scan-coupon" }),
+        entry("Plan & Billing", "View and change your subscription plan", CreditCard, "#22C55E", { href: "/billing" }),
         entry("Messages", "Your conversations with customers", MessageSquare, "#1A5C35", { href: "/messages" }),
         entry("Privacy & Security", "Manage your data & account safety", Shield, "#0D9488", { href: "/settings/privacy-security" }),
         entry("Help & Support", "FAQs, contact us, report a problem", CircleHelp, "#3B82F6", { href: "/help-support" }),
@@ -128,7 +129,7 @@ export function ProfileView({ pushed = false }: { pushed?: boolean }) {
         entry("Bookmarks", "Favourites, offers & events", Bookmark, "#1A5C35", { href: "/saved" }),
         entry("My Subscriptions", "Manage businesses you follow", Store, "#1A5C35", { href: "/subscribed-businesses" }),
         entry("Trusted Friends", "Friends you've brought into TouchPoint", Users2, "#00B246", { href: "/my-referrals" }),
-        entry("Create Business Profile", "Register your business on TouchPoint", Briefcase, "#3B82F6", { comingSoon: true }),
+        entry("Create Business Profile", "Register your business on TouchPoint", Briefcase, "#3B82F6", { href: "/create-business-profile" }),
         entry("Edit Profile", "Update your personal details", UserPen, "#1A5C35", { href: "/my-profile" }),
         entry("Messages", "Your conversations with businesses", MessageSquare, "#1A5C35", { href: "/messages" }),
         entry("Privacy & Security", "Manage your data & account safety", Shield, "#0D9488", { href: "/settings/privacy-security" }),
@@ -137,7 +138,7 @@ export function ProfileView({ pushed = false }: { pushed?: boolean }) {
   // Web-only shortcuts to pages that already exist.
   const shortcuts: MenuEntry[] = [
     ...(isBusiness
-      ? [entry("Dashboard", "Your business at a glance", LayoutDashboard, "#1A5C35", { href: "/dashboard" }), entry("Invite Customers", "Invite people to subscribe to your business", UserPlus, "#00B246", { href: "/invite-customers" })]
+      ? [entry("Dashboard", "Your business at a glance", LayoutDashboard, "#1A5C35", { href: "/dashboard" }), entry("Invite Customers", "Invite people to subscribe to your business", UserPlus, "#00B246", { href: "/invite-customers" }), entry("My QR Code", "Let customers scan to subscribe", QrCode, "#1A5C35", { href: "/business-qr/me" })]
       : [
           entry("My Rewards", "Points, tiers and rewards", Gift, "#E0A52E", { href: "/rewards" }),
           entry("My Coupons", "Coupons you have redeemed", Ticket, "#EC4899", { href: "/rewards/coupons" }),
@@ -188,17 +189,14 @@ export function ProfileView({ pushed = false }: { pushed?: boolean }) {
                 {memberSince}
               </span>
             ) : null}
-            {/* Switching between the personal and business profile is not on the website yet. */}
-            <button
-              type="button"
-              disabled
-              title="Switching profiles is coming soon"
-              className="mt-3 flex min-h-11 cursor-not-allowed items-center gap-2 rounded-full border border-[#C6E8D4] bg-[#F0FBF4] px-4 text-[13px] font-semibold text-brand-dark opacity-70"
-            >
-              <UserCog size={16} aria-hidden />
-              {isBusiness ? "Business Profile" : "Personal Profile"}
-              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] text-muted-foreground">Switch: coming soon</span>
-            </button>
+            {/* Personal <-> business: real pills when the account has both profiles, otherwise a plain label. */}
+            <SwitchProfileList layout="pills" />
+            {(user.profiles?.length ?? 0) < 2 ? (
+              <span className="mt-3 flex min-h-11 items-center gap-2 rounded-full border border-[#C6E8D4] bg-[#F0FBF4] px-4 text-[13px] font-semibold text-brand-dark">
+                <UserCog size={16} aria-hidden />
+                {isBusiness ? "Business Profile" : "Personal Profile"}
+              </span>
+            ) : null}
             {!isBusiness ? (
               <Link
                 href="/my-profile"

@@ -184,3 +184,12 @@
   85% { opacity: 1; }
   100% { opacity: 0; transform: translateY(55dvh) rotate(360deg); }
 }
+
+/* The "My QR Code" page prints only its QR card: hide the top bar, footer and buttons. */
+@media print {
+  body.printing-qr header,
+  body.printing-qr footer,
+  body.printing-qr .no-print {
+    display: none !important;
+  }
+}

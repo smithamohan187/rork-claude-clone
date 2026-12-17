@@ -11,7 +11,8 @@ import { Panel } from "@/components/business-profile/parts";
 import { BusinessStrip } from "@/components/detail/BusinessStrip";
 import { CommentsSection } from "@/components/detail/CommentsSection";
 import { BackButton, DetailHero, DetailNotAvailable, DetailShell, DetailSkeleton } from "@/components/detail/DetailParts";
-import { CommentCountButton, LikeButton, SaveButton } from "@/components/detail/EngagementButtons";
+import { CommentCountButton, LikeButton, SaveButton, ShareButton } from "@/components/detail/EngagementButtons";
+import { ShareDialog } from "@/components/share/ShareDialog";
 import { LikersDialog } from "@/components/detail/LikersDialog";
 import { PostVideo } from "@/components/posts/PostMedia";
 import { formatDay } from "@/lib/contentFormat";
@@ -27,6 +28,7 @@ export function PostDetailView({ id }: { id: string }) {
   const like = useLike("post", id, itemKey);
   const save = useSaveToggle(itemKey, () => toggleSavePost(id));
   const [likersOpen, setLikersOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   if (isLoading) return <DetailSkeleton />;
 
@@ -99,6 +101,7 @@ export function PostDetailView({ id }: { id: string }) {
                 onShowLikers={() => setLikersOpen(true)}
               />
               <CommentCountButton count={post.comment_count} onClick={() => document.getElementById("comments")?.scrollIntoView({ behavior: "smooth" })} />
+              <ShareButton onClick={() => setShareOpen(true)} />
               <span className="ml-auto">
                 <SaveButton saved={post.is_saved} busy={save.isBusy} onToggle={save.toggle} />
               </span>
@@ -114,6 +117,10 @@ export function PostDetailView({ id }: { id: string }) {
         </div>
       </div>
 
+      <ShareDialog
+        target={shareOpen ? { contentType: "post", contentId: id, businessId: post.business_id, authorName: business?.name ?? "" } : null}
+        onClose={() => setShareOpen(false)}
+      />
       <LikersDialog open={likersOpen} onClose={() => setLikersOpen(false)} contentType="post" contentId={id} count={post.like_count} />
     </DetailShell>
   );

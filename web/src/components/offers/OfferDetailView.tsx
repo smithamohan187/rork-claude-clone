@@ -13,7 +13,8 @@ import { Panel } from "@/components/business-profile/parts";
 import { BusinessStrip } from "@/components/detail/BusinessStrip";
 import { CommentsSection } from "@/components/detail/CommentsSection";
 import { BackButton, DetailHero, DetailNotAvailable, DetailShell, DetailSkeleton } from "@/components/detail/DetailParts";
-import { CommentCountButton, LikeButton, SaveButton } from "@/components/detail/EngagementButtons";
+import { CommentCountButton, LikeButton, SaveButton, ShareButton } from "@/components/detail/EngagementButtons";
+import { ShareDialog } from "@/components/share/ShareDialog";
 import { LikersDialog } from "@/components/detail/LikersDialog";
 import { formatDay, formatMoney, getCountdown } from "@/lib/contentFormat";
 
@@ -31,6 +32,7 @@ export function OfferDetailView({ id }: { id: string }) {
   const save = useSaveToggle(itemKey, () => toggleSaveOffer(id));
   const [showTerms, setShowTerms] = useState(false);
   const [likersOpen, setLikersOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   if (isLoading) return <DetailSkeleton />;
 
@@ -189,6 +191,7 @@ export function OfferDetailView({ id }: { id: string }) {
                 onShowLikers={() => setLikersOpen(true)}
               />
               <CommentCountButton count={offer.comment_count} onClick={() => document.getElementById("comments")?.scrollIntoView({ behavior: "smooth" })} />
+              <ShareButton onClick={() => setShareOpen(true)} />
               <span className="ml-auto">
                 <SaveButton saved={offer.is_saved} busy={save.isBusy} onToggle={save.toggle} />
               </span>
@@ -223,6 +226,10 @@ export function OfferDetailView({ id }: { id: string }) {
         </div>
       </div>
 
+      <ShareDialog
+        target={shareOpen ? { contentType: "offer", contentId: id, businessId: offer.business_id, authorName: business?.name ?? "" } : null}
+        onClose={() => setShareOpen(false)}
+      />
       <LikersDialog open={likersOpen} onClose={() => setLikersOpen(false)} contentType="offer" contentId={id} count={offer.like_count} />
     </DetailShell>
   );

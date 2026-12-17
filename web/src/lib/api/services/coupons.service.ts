@@ -94,3 +94,21 @@ export async function checkCouponExpiry(id: string): Promise<void> {
   const result = await apiClient.post(`/coupons/${encodeURIComponent(id)}/expire-check`, {});
   if (!result.success) throw new Error(result.error ?? "Could not check the coupon");
 }
+
+// ---- Business side: redeeming a customer's coupon (web version of scanCoupon in api/services/rewardsService.ts) ----
+
+export type ScanResult =
+  | { ok: true; coupon: { id: string; customerName: string; rewardTitle: string; pointsDeducted: number; usedAt: number } }
+  | { ok: false; error: "not_found"; message: string }
+  | { ok: false; error: "already_used"; message: string; usedAt: number }
+  | { ok: false; error: "expired"; message: string; expiredAt: number }
+  | { ok: false; error: "wrong_business"; message: string };
+
+// Checks a coupon code and, if it is valid, marks it as used straight away (the server does both in one step).
+export async function scanCoupon(code: string): Promise<ScanResult> {
+  const result = await apiClient.post<ScanResult>("/coupons/scan", { code });
+  if (!result.success || !result.data || typeof (result.data as { ok?: unknown }).ok !== "boolean") {
+    throw new Error(result.error ?? "Could not check this coupon. Please try again.");
+  }
+  return result.data;
+}

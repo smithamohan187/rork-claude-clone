@@ -29,7 +29,7 @@ export function SignInForm() {
       <SplitHeading title="Welcome back" subtitle="Sign in to continue" />
 
       <div className="md:flex md:min-h-[440px] md:flex-col md:justify-center md:p-10 lg:p-12">
-        <InviteNotice />
+        <InviteNotice page="sign-in" />
         {!showForm ? (
           <AuthChecking />
         ) : (

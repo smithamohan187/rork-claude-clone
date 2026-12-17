@@ -74,7 +74,7 @@ export function MyReferralsView() {
         </div>
         <Link href="/invite-friends/contacts" className={INVITE_BUTTON}>
           <UserPlus size={16} aria-hidden />
-          Invite Friends
+          Invite Friends to TouchPoint
         </Link>
       </div>
     );
@@ -104,7 +104,7 @@ export function MyReferralsView() {
         </div>
         <Link href="/invite-friends/contacts" className={`${INVITE_BUTTON} hidden sm:flex`}>
           <UserPlus size={16} aria-hidden />
-          Invite Friends
+          Invite Friends to TouchPoint
         </Link>
       </div>
 
@@ -166,7 +166,7 @@ export function MyReferralsView() {
       {!waiting && !refs.errorMessage && !none ? (
         <Link href="/invite-friends/contacts" className={`${INVITE_BUTTON} sm:hidden`}>
           <UserPlus size={16} aria-hidden />
-          Invite Friends
+          Invite Friends to TouchPoint
         </Link>
       ) : null}
     </main>

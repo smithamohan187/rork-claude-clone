@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { InviteFriendsView } from "@/components/referrals/InviteFriendsView";
 
 export const metadata: Metadata = {
-  title: "Invite Friends",
+  title: "Invite Friends to TouchPoint",
 };
 
 // The content only shows once the visitor is known to be signed in (checked in the browser by
