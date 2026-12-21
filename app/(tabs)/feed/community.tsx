@@ -16,7 +16,7 @@ import {
   Alert,
   ScrollView,
 } from 'react-native';
-import { MessageCircle, X, Search, Share2, Megaphone, Users, SlidersHorizontal, Shield, ShoppingBag, Gift, User as UserIcon, ChevronRight, Settings, UserPlus, MapPin, Clock, Flame, Calendar, Ticket, ArrowRight, Target, Heart, ChevronUp, LayoutDashboard, Link, Sparkles, Settings2, PenTool, ShieldCheck } from 'lucide-react-native';
+import { MessageCircle, X, Search, Share2, Megaphone, Users, SlidersHorizontal, ShoppingBag, Gift, User as UserIcon, ChevronRight, Settings, UserPlus, MapPin, Clock, Flame, Calendar, Ticket, ArrowRight, Target, Heart, ChevronUp, LayoutDashboard, Link, Sparkles, Settings2, PenTool, ShieldCheck } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -923,7 +923,6 @@ export default function FeedScreen() {
         { label: 'BizCom dashboard', icon: LayoutDashboard, route: '/bizcom-dashboard' },
         { label: 'TouchPoint Verification', icon: ShieldCheck, route: '/touchpoints-verification' },
         { label: 'Subscriptions', icon: Settings, route: '/manage-subscription' },
-        { label: 'Admin Login', icon: Shield, route: '/admin-login' },
       ];
     }
     return [

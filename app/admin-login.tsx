@@ -13,27 +13,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Shield, Eye, EyeOff, Lock, Mail, AlertCircle } from 'lucide-react-native';
 import { Colors } from '@/constants/colors';
-import { useAuth } from '@/contexts/AuthContext';
 import * as Haptics from 'expo-haptics';
 
-const ADMIN_CREDENTIALS = {
-  email: 'admin@touchpoint.com',
-  password: 'TP@dmin2026!',
-};
-
-const MAX_ATTEMPTS = 5;
-const LOCKOUT_DURATION_MS = 60000;
+// Admin sign-in is NOT available. This screen used to compare what was typed against an email and password
+// written in this file, which anyone can read in the app bundle, and it set a flag on the phone only.
+// A real admin sign-in must be checked by the backend (an admin account on the server, never a password in the app).
+const ADMIN_SIGN_IN_UNAVAILABLE = 'Admin sign-in is not available yet. It needs a server-side check that has not been built.';
 
 export default function AdminLoginScreen() {
   const router = useRouter();
-  const { loginAsAdmin } = useAuth();
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-  const [attempts, setAttempts] = useState<number>(0);
-  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const shakeAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -65,67 +57,18 @@ export default function AdminLoginScreen() {
     ]).start();
   }, [shakeAnim]);
 
-  const isLocked = useCallback(() => {
-    if (!lockedUntil) return false;
-    if (Date.now() < lockedUntil) return true;
-    setLockedUntil(null);
-    setAttempts(0);
-    return false;
-  }, [lockedUntil]);
-
-  const handleLogin = useCallback(async () => {
-    if (isLocked()) {
-      const remaining = Math.ceil(((lockedUntil ?? 0) - Date.now()) / 1000);
-      setError(`Account locked. Try again in ${remaining}s`);
-      triggerShake();
-      if (Platform.OS !== 'web') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      }
-      return;
-    }
-
+  // No credentials are checked here any more (see ADMIN_SIGN_IN_UNAVAILABLE above).
+  const handleLogin = useCallback(() => {
     if (!email.trim() || !password.trim()) {
       setError('Please enter both email and password');
-      triggerShake();
-      return;
-    }
-
-    setIsLoading(true);
-    setError('');
-
-    await new Promise(resolve => setTimeout(resolve, 800));
-
-    const emailMatch = email.trim().toLowerCase() === ADMIN_CREDENTIALS.email.toLowerCase();
-    const passwordMatch = password === ADMIN_CREDENTIALS.password;
-
-    if (emailMatch && passwordMatch) {
-      console.log('[AdminLogin] Successful admin authentication');
-      if (Platform.OS !== 'web') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-      setAttempts(0);
-      await loginAsAdmin();
-      setIsLoading(false);
-      router.replace('/admin-dashboard' as any);
     } else {
-      const newAttempts = attempts + 1;
-      setAttempts(newAttempts);
-      console.log(`[AdminLogin] Failed attempt ${newAttempts}/${MAX_ATTEMPTS}`);
-
-      if (newAttempts >= MAX_ATTEMPTS) {
-        setLockedUntil(Date.now() + LOCKOUT_DURATION_MS);
-        setError(`Too many failed attempts. Locked for 60 seconds.`);
-      } else {
-        setError(`Invalid credentials. ${MAX_ATTEMPTS - newAttempts} attempts remaining.`);
-      }
-
-      triggerShake();
-      if (Platform.OS !== 'web') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      }
-      setIsLoading(false);
+      setError(ADMIN_SIGN_IN_UNAVAILABLE);
     }
-  }, [email, password, attempts, lockedUntil, isLocked, triggerShake, loginAsAdmin, router]);
+    triggerShake();
+    if (Platform.OS !== 'web') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    }
+  }, [email, password, triggerShake]);
 
   return (
     <View style={styles.container}>
@@ -175,7 +118,7 @@ export default function AdminLoginScreen() {
                     <Mail size={18} color={Colors.navyLight} style={styles.inputIcon} />
                     <TextInput
                       style={styles.input}
-                      placeholder="admin@touchpoint.com"
+                      placeholder="Admin email"
                       placeholderTextColor="rgba(255,255,255,0.3)"
                       value={email}
                       onChangeText={(t) => { setEmail(t); setError(''); }}
@@ -183,7 +126,7 @@ export default function AdminLoginScreen() {
                       autoCapitalize="none"
                       autoCorrect={false}
                       testID="admin-email-input"
-                      editable={!isLoading}
+                      editable
                     />
                   </View>
                 </View>
@@ -202,7 +145,7 @@ export default function AdminLoginScreen() {
                       autoCapitalize="none"
                       autoCorrect={false}
                       testID="admin-password-input"
-                      editable={!isLoading}
+                      editable
                     />
                     <TouchableOpacity
                       onPress={() => setShowPassword(!showPassword)}
@@ -226,17 +169,12 @@ export default function AdminLoginScreen() {
                 ) : null}
 
                 <TouchableOpacity
-                  style={[styles.loginBtn, isLoading && styles.loginBtnDisabled]}
+                  style={styles.loginBtn}
                   onPress={handleLogin}
                   activeOpacity={0.8}
-                  disabled={isLoading}
                   testID="admin-login-submit"
                 >
-                  {isLoading ? (
-                    <Text style={styles.loginBtnText}>Verifying...</Text>
-                  ) : (
-                    <Text style={styles.loginBtnText}>Sign In</Text>
-                  )}
+                  <Text style={styles.loginBtnText}>Sign In</Text>
                 </TouchableOpacity>
               </View>
             </Animated.View>
@@ -244,7 +182,7 @@ export default function AdminLoginScreen() {
             <View style={styles.securityNote}>
               <Lock size={12} color="rgba(255,255,255,0.35)" />
               <Text style={styles.securityText}>
-                This session is encrypted and monitored
+                Admin sign-in is not available yet
               </Text>
             </View>
           </Animated.View>
