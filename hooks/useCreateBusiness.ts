@@ -490,8 +490,15 @@ export function useCreateBusiness() {
         country: country.trim() || undefined,
         inhouse_referral: inhouseReferral,
         inhouse_referral_url: inhouseReferral ? inhouseReferralUrl.trim() : undefined,
+        // From an "Invite a Business" link: makes the person who invited a member of this business
+        // (this quick path used to leave it out, so only the old wizard path honoured the invite).
+        invite_code: pendingInviteCode ?? undefined,
       });
       setBusinessId(business.id);
+      if (pendingInviteCode) {
+        await clearPendingShareReferral();
+        setPendingInviteCode(null);
+      }
       await completeOnboarding(business.id);
       await finishAndNavigate('Business created successfully!');
     } catch (err: unknown) {
@@ -503,7 +510,7 @@ export function useCreateBusiness() {
   }, [
     businessName, categoryId, businessType, description, phone, website,
     address, city, state, country, inhouseReferral, inhouseReferralUrl,
-    finishAndNavigate,
+    pendingInviteCode, finishAndNavigate,
   ]);
 
   return {

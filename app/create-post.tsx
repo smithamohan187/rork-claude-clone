@@ -1373,7 +1373,12 @@ export default function CreatePostScreen() {
           }
           onChange={({ date }) => {
             if (!date) { setOfferPickerField(null); return; }
-            const iso = date.toISOString();
+            // An offer starts at the beginning of its first day and ends at the END of its last day. The picker
+            // gives midnight, which used to make an offer end a day early (and a one-day offer impossible).
+            const picked = new Date(date);
+            if (offerPickerField === 'start') picked.setHours(0, 0, 0, 0);
+            else picked.setHours(23, 59, 59, 999);
+            const iso = picked.toISOString();
             if (offerPickerField === 'start') {
               setOfferStartDate(iso);
               setErrors(prev => ({ ...prev, startDate: undefined }));

@@ -1839,7 +1839,8 @@ function PostsTab({
 
   const openCreate = useCallback(() => {
     setMenuOpenFor(null);
-    router.push('/new-post' as never);
+    // The real composer (create-post). /new-post is an old sample-data screen that saves nothing.
+    router.push('/create-post' as never);
   }, [router]);
 
   const openPost = useCallback(

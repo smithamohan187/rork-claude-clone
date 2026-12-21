@@ -440,7 +440,12 @@ export default function EditOfferScreen() {
           }
           onConfirm={({ date }) => {
             if (!date) { setPickerField(null); return; }
-            const iso = date.toISOString();
+            // An offer starts at the beginning of its first day and ends at the END of its last day. The picker
+            // gives midnight, which used to make an offer end a day early (and a one-day offer impossible).
+            const picked = new Date(date);
+            if (pickerField === 'start') picked.setHours(0, 0, 0, 0);
+            else picked.setHours(23, 59, 59, 999);
+            const iso = picked.toISOString();
             if (pickerField === 'start') {
               set('starts_at', iso);
             } else {
