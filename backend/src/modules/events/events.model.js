@@ -117,43 +117,39 @@ async function getEventById(eventId, profileId) {
   return rows[0] ?? null;
 }
 
+// An update changes ONLY what the request contains; every other column keeps its value. (ends_at used to be
+// overwritten with NULL whenever a request left it out, and description, location and image_url could never be
+// emptied because null meant "keep".)
+//  - clearable: changed whenever the request has the field; sending null empties it.
+//  - required:  changed only by a real value; null is ignored.
+// price follows is_free as before: it is only written together with is_free = false. Column names come from fixed lists.
+const EVENT_CLEARABLE = ['description', 'location', 'ends_at', 'image_url'];
+const EVENT_REQUIRED = ['title', 'starts_at', 'event_type', 'category', 'is_free', 'tags', 'is_hot'];
+
 async function updateEvent(eventId, data) {
-  const {
-    title, description, location, starts_at, ends_at, image_url, event_type,
-    category, is_free, price, tags, is_hot,
-  } = data;
+  const sets = [];
+  const params = [eventId];
+  for (const col of EVENT_CLEARABLE) {
+    if (data[col] !== undefined) {
+      params.push(data[col]);
+      sets.push(`${col} = $${params.length}`);
+    }
+  }
+  for (const col of EVENT_REQUIRED) {
+    if (data[col] !== undefined && data[col] !== null) {
+      params.push(data[col]);
+      sets.push(`${col} = $${params.length}`);
+    }
+  }
+  if (data.is_free === false && data.price !== undefined) {
+    params.push(data.price);
+    sets.push(`price = $${params.length}`);
+  }
+  sets.push('updated_at = NOW()');
+
   const { rows } = await query(
-    `UPDATE events SET
-       title       = COALESCE($1, title),
-       description = COALESCE($2, description),
-       location    = COALESCE($3, location),
-       starts_at   = COALESCE($4, starts_at),
-       ends_at     = $5,
-       image_url   = COALESCE($6, image_url),
-       event_type  = COALESCE($7, event_type),
-       category    = COALESCE($9, category),
-       is_free     = COALESCE($10, is_free),
-       price       = CASE WHEN $10 = FALSE THEN $11 ELSE price END,
-       tags        = COALESCE($12, tags),
-       is_hot      = COALESCE($13, is_hot),
-       updated_at  = NOW()
-     WHERE id = $8
-     RETURNING *, ${EFFECTIVE_STATUS_CASE}`,
-    [
-      title ?? null,
-      description ?? null,
-      location ?? null,
-      starts_at ?? null,
-      ends_at ?? null,
-      image_url ?? null,
-      event_type ?? null,
-      eventId,
-      category ?? null,
-      is_free !== undefined ? is_free : null,
-      price ?? null,
-      tags ?? null,
-      is_hot !== undefined ? is_hot : null,
-    ]
+    `UPDATE events SET ${sets.join(', ')} WHERE id = $1 RETURNING *, ${EFFECTIVE_STATUS_CASE}`,
+    params
   );
   return rows[0] ?? null;
 }

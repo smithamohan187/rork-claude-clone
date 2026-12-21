@@ -62,42 +62,38 @@ async function insertOffer(client, data) {
   return rows[0];
 }
 
+// An update changes ONLY what the request contains; every other column keeps its value. (It used to overwrite the
+// columns below with NULL whenever a request left them out, which erased an offer's dates, discount and terms when
+// a client sent just a new picture.)
+//  - clearable: changed whenever the request has the field; sending null empties it.
+//  - required:  changed only by a real value; null is ignored (these columns can never be empty).
+// Column names come from these fixed lists, never from the request.
+const OFFER_CLEARABLE = [
+  'description', 'image_url', 'discount_type', 'discount_value', 'original_price', 'terms',
+  'max_redemptions', 'starts_at', 'expires_at', 'promo_code',
+];
+const OFFER_REQUIRED = ['title', 'offer_type', 'status', 'tags', 'is_hot'];
+
 async function updateOffer(offerId, data) {
-  const {
-    title, description, image_url, offer_type, discount_type, discount_value,
-    original_price, terms, max_redemptions, starts_at, expires_at, status,
-    tags, is_hot, promo_code,
-  } = data;
+  const sets = [];
+  const params = [offerId];
+  for (const col of OFFER_CLEARABLE) {
+    if (data[col] !== undefined) {
+      params.push(data[col]);
+      sets.push(`${col} = $${params.length}`);
+    }
+  }
+  for (const col of OFFER_REQUIRED) {
+    if (data[col] !== undefined && data[col] !== null) {
+      params.push(data[col]);
+      sets.push(`${col} = $${params.length}`);
+    }
+  }
+  sets.push('updated_at = NOW()');
 
   const { rows } = await query(
-    `UPDATE offers SET
-       title           = COALESCE($1, title),
-       description     = COALESCE($2, description),
-       image_url       = $3,
-       discount_type   = $4,
-       discount_value  = $5,
-       original_price  = $6,
-       terms           = $7,
-       max_redemptions = $8,
-       starts_at       = $9,
-       expires_at      = $10,
-       status          = COALESCE($11, status),
-       offer_type      = COALESCE($13, offer_type),
-       tags            = COALESCE($14, tags),
-       is_hot          = COALESCE($15, is_hot),
-       promo_code      = $16,
-       updated_at      = NOW()
-     WHERE id = $12
-     RETURNING *`,
-    [
-      title ?? null, description ?? null, image_url ?? null,
-      discount_type ?? null, discount_value ?? null, original_price ?? null,
-      terms ?? null, max_redemptions ?? null,
-      starts_at ?? null, expires_at ?? null,
-      status ?? null, offerId,
-      offer_type ?? null, tags ?? null, is_hot !== undefined ? is_hot : null,
-      promo_code ?? null,
-    ]
+    `UPDATE offers SET ${sets.join(', ')} WHERE id = $1 RETURNING *`,
+    params
   );
   return rows[0] ?? null;
 }
