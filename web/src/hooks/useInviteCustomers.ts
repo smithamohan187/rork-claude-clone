@@ -23,6 +23,7 @@ export interface InviteResult {
   status: "created" | "duplicate" | "error";
   reason?: string;
   email?: string;
+  phone?: string;
   url?: string;
 }
 
@@ -141,7 +142,7 @@ export function useInviteCustomers() {
             });
             out.push(
               res.invite
-                ? { key: row.id, name, status: "created", email: row.email.trim() || undefined, url: res.invite.url }
+                ? { key: row.id, name, status: "created", email: row.email.trim() || undefined, phone: row.phone.trim() || undefined, url: res.invite.url }
                 : { key: row.id, name, status: "duplicate", reason: "Already invited" },
             );
           } catch (err) {
@@ -156,7 +157,7 @@ export function useInviteCustomers() {
         rows.forEach((r, i) => {
           const name = r.name || r.email || r.phone || "Row";
           const key = `csv-${i}`;
-          if (r.status === "inserted") out.push({ key, name, status: "created", email: r.email || undefined, url: r.url });
+          if (r.status === "inserted") out.push({ key, name, status: "created", email: r.email || undefined, phone: r.phone || undefined, url: r.url });
           else if (r.status === "already-invited" || r.status === "skipped-duplicate")
             out.push({ key, name, status: "duplicate", reason: "Already invited" });
           else out.push({ key, name, status: "error", reason: r.reason ?? "Not valid" });

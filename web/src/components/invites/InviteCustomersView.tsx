@@ -103,7 +103,7 @@ export function InviteCustomersView() {
 
           {inv.tab === "manual" ? (
             <>
-              <p className="text-[13px] text-muted-foreground">Add customers by hand with a phone number, an email, or both. People with only a phone number get a message to copy.</p>
+              <p className="text-[13px] text-muted-foreground">Add customers by hand with a phone number, an email, or both. People with a phone number get a message you can send by WhatsApp or text, or copy.</p>
               {inv.manualRows.map((row, i) => {
                 const badPhone = row.phone.trim() !== "" && !isValidPhone(row.phone);
                 const badEmail = row.email.trim() !== "" && !isValidEmail(row.email);

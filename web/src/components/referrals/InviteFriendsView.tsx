@@ -9,6 +9,7 @@ import { useInviteLink } from "@/hooks/useInviteLink";
 import { inviteMessage, useInviteByEmail } from "@/hooks/useInviteByEmail";
 import { SectionError } from "@/components/business-profile/parts";
 import { CopyCodeButton } from "@/components/coupons/CopyCodeButton";
+import { MessageChannels } from "@/components/invites/MessageChannels";
 
 const CARD = "rounded-[20px] bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.08)] ring-1 ring-hairline md:p-6";
 
@@ -77,6 +78,13 @@ export function InviteFriendsView() {
               </p>
               <CopyCodeButton code={referral.code} label="Copy code" className="sm:w-36" />
             </div>
+          </section>
+
+          {/* Send the link by WhatsApp or text: opens those apps with the message ready */}
+          <section className={CARD} aria-labelledby="invite-chat-heading">
+            <h2 id="invite-chat-heading" className="mb-1 flex items-center gap-2 text-[18px] font-bold">Send by WhatsApp or text</h2>
+            <p className="mb-4 text-[13px] text-muted-foreground">The app opens with your invitation written. Choose your friend there and press Send.</p>
+            <MessageChannels message={inviteMessage(referral.url)} />
           </section>
 
           {/* Invite by email: opens the visitor's own email app */}

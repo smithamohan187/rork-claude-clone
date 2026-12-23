@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Eye, Mail, X } from "lucide-react";
 import { useBusinessInviteEmail } from "@/hooks/useBusinessInviteEmail";
 import { SectionError, SectionLoading } from "@/components/business-profile/parts";
+import { MessageChannels } from "@/components/invites/MessageChannels";
 
 const CARD = "rounded-[20px] bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.08)] ring-1 ring-hairline md:p-6";
 const LABEL = "mb-1 block text-[13px] font-bold tracking-[1px] text-muted-foreground uppercase";
@@ -71,6 +72,10 @@ export function BusinessInviteEmailView() {
             <Mail size={16} aria-hidden />
             Send Email{f.recipients.length > 0 ? ` (${f.recipients.length})` : ""}
           </button>
+          <div className="border-t border-hairline pt-4">
+            <p className="mb-2 text-[13px] font-bold tracking-[1px] text-muted-foreground uppercase">Or send it another way</p>
+            <MessageChannels message={f.message} />
+          </div>
         </form>
 
         <section className={CARD} aria-labelledby="bi-preview">

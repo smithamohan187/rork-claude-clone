@@ -3,10 +3,11 @@
 import { AlertCircle, CheckCircle2, Mail, MinusCircle } from "lucide-react";
 import { CopyCodeButton } from "@/components/coupons/CopyCodeButton";
 import { inviteMessage, inviteSubject, type InviteResult } from "@/hooks/useInviteCustomers";
+import { MessageChannels } from "@/components/invites/MessageChannels";
 
 // After "Create invites": one line per person. The backend does not send anything, so each person's
 // own link is sent from here: "Open email" opens the owner's email app with the message ready, and
-// "Copy message" is for people who only have a phone number.
+// "WhatsApp" and "Text message" (phones only) open those apps with the message ready, and "Copy message" works anywhere.
 export function InviteResults({ results, businessName, onClose }: { results: InviteResult[]; businessName: string; onClose: () => void }) {
   const created = results.filter((r) => r.status === "created");
   return (
@@ -47,7 +48,7 @@ export function InviteResults({ results, businessName, onClose }: { results: Inv
                 {r.status !== "created" ? (
                   <span className={`block text-[13px] ${r.status === "error" ? "text-destructive" : "text-muted-foreground"}`}>{r.reason}</span>
                 ) : r.email ? null : (
-                  <span className="block text-[13px] text-muted-foreground">Phone only: copy the message and send it as a text or chat message.</span>
+                  <span className="block text-[13px] text-muted-foreground">Phone only: send the message by WhatsApp or text, or copy it.</span>
                 )}
               </span>
               {r.status === "created" && r.url ? (
@@ -62,6 +63,7 @@ export function InviteResults({ results, businessName, onClose }: { results: Inv
                       Open email
                     </a>
                   ) : null}
+                  <MessageChannels message={text} phone={r.phone} who={r.name} compact />
                   <CopyCodeButton code={text} label="Copy message" className={r.email ? "!bg-input-fill !text-brand-dark hover:!bg-hairline" : ""} />
                 </span>
               ) : null}
