@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
     ],
   },
   turbopack: {
+    // The mobile app one folder up has its own bun.lock; without this Next.js guesses that folder is the project root.
+    root: process.cwd(),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

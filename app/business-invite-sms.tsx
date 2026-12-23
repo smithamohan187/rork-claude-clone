@@ -172,7 +172,7 @@ export default function BusinessInviteSmsScreen() {
         await Clipboard.setStringAsync(fullMessage);
         showSnackbar('Message copied to clipboard');
       } else {
-        showSnackbar("🎉 Invites sent! You'll earn points when they join TouchPoint.");
+        showSnackbar("🎉 Invites sent! When they join TouchPoint with your link, you'll become one of their members.");
       }
       goExplore();
     } catch (e) {

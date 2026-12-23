@@ -100,7 +100,7 @@ export default function BusinessInviteEmailScreen() {
       if (result === 'clipboard') {
         showSnackbar('Email copied to clipboard');
       } else if (result === 'mailto') {
-        showSnackbar("🎉 Invites sent! You'll earn points when they join TouchPoint.");
+        showSnackbar("🎉 Invites sent! When they join TouchPoint with your link, you'll become one of their members.");
       } else {
         showSnackbar('Could not open email');
       }

@@ -110,7 +110,7 @@ export default function BusinessStartTrialScreen() {
               <View style={styles.planHeader}>
                 <Text style={styles.planName}>{plan.name}</Text>
                 <Text style={styles.planPrice}>
-                  {plan.price_cents ? `$${(plan.price_cents / 100).toFixed(2)}/mo` : 'Custom'}
+                  {plan.price_cents ? `£${(plan.price_cents / 100).toFixed(2)}/mo` : 'Custom'}
                 </Text>
               </View>
               <Text style={styles.planSub}>after a 30-day free trial</Text>

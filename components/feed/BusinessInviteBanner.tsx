@@ -176,8 +176,8 @@ export default function BusinessInviteBanner({ style }: BusinessInviteBannerProp
           <View style={styles.textWrap}>
             <Text style={styles.heading}>Know a Business? Invite Them!</Text>
             <Text style={styles.body} numberOfLines={3}>
-              Earn loyalty points every time a new business joins TouchPoint through your referral
-              link. Help your community grow and get rewarded!
+              Help your community grow. When a business joins TouchPoint through your invite link,
+              you become one of its members.
             </Text>
             <View style={styles.btnRow}>
               <Pressable

@@ -918,7 +918,7 @@ export default function FeedScreen() {
         { label: 'Business listing', icon: ShoppingBag, route: '/business/b1' },
         { label: 'My promotions', icon: Megaphone, route: '/(tabs)/marketplace' },
         { label: 'Rewards Set-up', icon: Gift, route: '__reward_choice__' },
-        { label: 'Invite new BizCom members', icon: UserPlus, route: '/invite' },
+        { label: 'Invite Customers', icon: UserPlus, route: '/invite-customers' },
         { label: 'Referral Request', icon: Link, route: '/referral-request' },
         { label: 'BizCom dashboard', icon: LayoutDashboard, route: '/bizcom-dashboard' },
         { label: 'TouchPoint Verification', icon: ShieldCheck, route: '/touchpoints-verification' },
@@ -927,7 +927,7 @@ export default function FeedScreen() {
     }
     return [
       { label: 'Explore Businesses', icon: ShoppingBag, route: '/(tabs)/marketplace' },
-      { label: 'Invite a Friend', icon: UserPlus, route: '/invite' },
+      { label: 'Invite a Friend', icon: UserPlus, route: '/invite-friends/contacts' },
       { label: 'My Profile', icon: UserIcon, route: '/(tabs)/profile' },
     ];
   }, [accountType]);

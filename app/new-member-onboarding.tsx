@@ -276,7 +276,7 @@ export default function NewMemberOnboardingScreen() {
               <Sparkles size={40} color={Colors.textTertiary} />
               <Text style={styles.emptyTitle}>All Contacts Joined</Text>
               <Text style={styles.emptySubtitle}>Send more invitations to simulate new onboardings</Text>
-              <TouchableOpacity style={styles.inviteBtn} onPress={() => router.push('/invite' as any)}>
+              <TouchableOpacity style={styles.inviteBtn} onPress={() => router.push('/invite-friends/contacts' as any)}>
                 <UserPlus size={14} color="#FFF" />
                 <Text style={styles.inviteBtnText}>Invite Friends</Text>
               </TouchableOpacity>

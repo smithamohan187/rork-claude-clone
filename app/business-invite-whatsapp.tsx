@@ -156,7 +156,7 @@ export default function BusinessInviteWhatsAppScreen() {
       await Clipboard.setStringAsync(message);
       showSnackbar('WhatsApp not available — message copied');
     } else {
-      showSnackbar("🎉 Invites sent! You'll earn points when they join TouchPoint.");
+      showSnackbar("🎉 Invites sent! When they join TouchPoint with your link, you'll become one of their members.");
     }
     goExplore();
   }, [selected, contacts, message, goExplore, showSnackbar]);
