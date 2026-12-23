@@ -1,0 +1,7 @@
+node_modules
+.next
+.env*
+screenshots
+tsconfig.tsbuildinfo
+Dockerfile
+.dockerignore

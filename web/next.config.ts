@@ -8,6 +8,8 @@ const apiTarget = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/$/, 
 const useApiProxy = process.env.NEXT_PUBLIC_API_PROXY === "1" && apiTarget.length > 0;
 
 const nextConfig: NextConfig = {
+  // Self-contained server output, used by the Docker image that runs on Cloud Run (see Dockerfile).
+  output: "standalone",
   async rewrites() {
     return useApiProxy ? [{ source: "/backend/:path*", destination: `${apiTarget}/:path*` }] : [];
   },
